@@ -326,10 +326,11 @@ generateNetworks <- function(
                          g = env$graphs, r = env$Row)
       # Combine inside (across patches, time),
       # then combine outside (across runs).
-      labeledGraphs <- tidygraph::bind_graphs(labeledGraphs)
+      # github.com/thomasp85/tidygraph/issues/187
+      labeledGraphs <- do.call(tidygraph::bind_graphs, labeledGraphs)
       return(labeledGraphs)
     })
-    combinedGraph <- tidygraph::bind_graphs(combinedGraph)
+    combinedGraph <- do.call(tidygraph::bind_graphs, combinedGraph)
 
     combinedLayout <- bind_rows(lapply(targetEnvs, function(env) {
       env$layout
