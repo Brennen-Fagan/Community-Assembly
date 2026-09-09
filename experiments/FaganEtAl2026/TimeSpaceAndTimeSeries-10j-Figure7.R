@@ -215,8 +215,8 @@ figure7$plot <- plotTextHeatmap(
     Average = Average
   ),
   ""
-) + colorspace::scale_fill_discrete_qualitative(
-  palette = "Set 2", drop = FALSE
+) + colorspace::scale_fill_discrete_diverging(
+  palette = "Blue-Red", drop = FALSE, l1 = 60, rev = TRUE
 )
 
 figure7$plotB <- plotTextHeatmap(
@@ -227,8 +227,8 @@ figure7$plotB <- plotTextHeatmap(
     Average = Average
   ),
   "Basal"
-) + colorspace::scale_fill_discrete_qualitative(
-  palette = "Set 2", drop = FALSE
+) + colorspace::scale_fill_discrete_diverging(
+  palette = "Blue-Red", drop = FALSE, l1 = 60, rev = TRUE
 )
 
 figure7$plotC <- plotTextHeatmap(
@@ -239,8 +239,8 @@ figure7$plotC <- plotTextHeatmap(
     Average = Average
   ),
   "Consumer"
-) + colorspace::scale_fill_discrete_qualitative(
-  palette = "Set 2", drop = FALSE
+) + colorspace::scale_fill_discrete_diverging(
+  palette = "Blue-Red", drop = FALSE, l1 = 60, rev = TRUE
 )
 
 figure7$plotRaw <- ggpubr::ggarrange(

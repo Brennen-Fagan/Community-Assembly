@@ -396,7 +396,7 @@ figure3$plotE <- ggplot2::ggplot(
   y = "Abundance",
   tag = "e)"
 ) + ggplot2::coord_cartesian(
-  ylim = c(1e-2, 1e5),
+  ylim = c(1e-5, 1e5),
   expand = FALSE
 ) + ggplot2::scale_x_continuous(
   trans = "log1p",
