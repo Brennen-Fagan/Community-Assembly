@@ -7,8 +7,8 @@ logisticCarryingCapacity <-
 # list(Basal = 1000) # 300 or 3000 also have arguments.
 
 characteristicRateOverride <-
-  # NULL # OR
-0.02887 # median from 10f-Eigenvalues
+  NULL # OR
+# 0.02887 # median from 10f-Eigenvalues
 
 # simulationsTargetIndex <- # Overrides which target we are loading
 # advantage is it allows other scripts to use this one.
@@ -66,9 +66,9 @@ if (!exists("cores") || is.na(cores)) {
 print(paste("cores", cores))
 
 # Setup Notes: ################################################################
-# thisDate <- "2025-07-30" #Sys.Date()
+thisDate <- "2025-07-30" #Sys.Date()
 # thisDate <- "2025-09-03" #Sys.Date() # Used for carrying capacities.
-thisDate <- "2026-03-11" #Sys.Date() # Used for fixed time rescaling.
+# thisDate <- "2026-03-11" #Sys.Date() # Used for fixed time rescaling.
 
 # Parameters: #################################################################
 if (simulationsTarget == simulationsTargets[1]) {
