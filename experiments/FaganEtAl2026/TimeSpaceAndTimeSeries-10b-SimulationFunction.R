@@ -581,7 +581,7 @@ simulationWrapper <- function(
     save(result, file = datfile)
 
   if(returnResults) {
-    return(results)
+    return(result)
   } else {
     return(0)
   }
