@@ -5,7 +5,7 @@
 + ) |> tidytable::mutate(
 +     Out = paste0("[", round(CI05, 2), ", ", round(CI95, 2), "]")
 + ) |> tidytable::select(
-+     -Average, -StdDev, -CI025, -CI05, -CI95, -CI975, -CI0Pos
++     -Average, -Median, -StdDev, -CI025, -CI05, -CI95, -CI975, -CI0Pos
 + ) |> tidytable::pivot_wider(
 +     names_from = InterventionFinal, values_from = Out
 + )
@@ -25,7 +25,7 @@
 + ) |> tidytable::mutate(
 +     Out = paste0("[", round(CI05, 2), ", ", round(CI95, 2), "]")
 + ) |> tidytable::select(
-+     -Average, -StdDev, -CI025, -CI05, -CI95, -CI975, -CI0Pos
++     -Average, -Median, -StdDev, -CI025, -CI05, -CI95, -CI975, -CI0Pos
 + ) |> tidytable::pivot_wider(
 +     names_from = InterventionFinal, values_from = Out
 + )
@@ -45,7 +45,7 @@
 + ) |> tidytable::mutate(
 +     Out = paste0("[", round(CI05, 2), ", ", round(CI95, 2), "]")
 + ) |> tidytable::select(
-+     -Average, -StdDev, -CI025, -CI05, -CI95, -CI975, -CI0Pos
++     -Average, -Median, -StdDev, -CI025, -CI05, -CI95, -CI975, -CI0Pos
 + ) |> tidytable::pivot_wider(
 +     names_from = InterventionFinal, values_from = Out
 + )
@@ -65,7 +65,7 @@
 + ) |> tidytable::mutate(
 +     Out = paste0("[", round(CI05, 2), ", ", round(CI95, 2), "]")
 + ) |> tidytable::select(
-+     -Average, -StdDev, -CI025, -CI05, -CI95, -CI975, -CI0Pos
++     -Average, -Median, -StdDev, -CI025, -CI05, -CI95, -CI975, -CI0Pos
 + ) |> tidytable::pivot_wider(
 +     names_from = InterventionFinal, values_from = Out
 + )

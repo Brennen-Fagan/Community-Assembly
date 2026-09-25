@@ -152,9 +152,13 @@ figure7$dataLogScale <- tidytable::bind_rows(
   SpeciesPreferences, Time
 ) |> tidytable::summarise(      # Been told we want it 0-centred.
   Average = 10^mean(Value) - 1, # Abusing that (new-old)/old = (new/old) - 1.
+  Median = 10^median(Value) - 1, # Abusing that (new-old)/old = (new/old) - 1.
   StdDev = sd(Value),           # full: 10^(sum(log10(new/old))/length(new))-1.
-  CI025 = 10^quantile(Value, p = 0.025, na.rm = TRUE), # Some subsets
-  CI975 = 10^quantile(Value, p = 0.975, na.rm = TRUE), # have x/0.
+  CI025 = 10^quantile(Value, p = 0.025, na.rm = TRUE) - 1, # Some subsets
+  CI05 = 10^quantile(Value, p = 0.05, na.rm = TRUE) - 1, # have x/0.
+  CI95 = 10^quantile(Value, p = 0.95, na.rm = TRUE) - 1,
+  CI975 = 10^quantile(Value, p = 0.975, na.rm = TRUE) - 1,
+  CI0Pos = ecdf(Value)(0), # What point crosses 0?
   .groups = "drop"
 ) |> dplyr::mutate( # Change labelling, dplyr for conversion (can't in dt)
   Time = factor(
