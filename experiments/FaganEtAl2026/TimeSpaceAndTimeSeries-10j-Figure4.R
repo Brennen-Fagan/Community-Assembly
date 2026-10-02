@@ -279,13 +279,13 @@ figure4$plot2 <- figure4$dataLogScale |> tidytable::filter(
   Emphasis = Intervention %in% figure4$emphasise,
   Average = Average,
   Signif = dplyr::case_when(
-    CI0Pos < 0.025 ~ "97.5% Positive",
-    CI0Pos > 0.975 ~ "97.5% Negative",
-    CI0Pos < 0.05 ~ "95% Positive",
-    CI0Pos > 0.95 ~ "95% Negative",
+    CI0Pos < 0.025 ~ "97.5% Values >= 0",
+    CI0Pos > 0.975 ~ "97.5% Values <= 0",
+    CI0Pos < 0.05 ~ "95% Values >= 0",
+    CI0Pos > 0.95 ~ "95% Values <= 0",
     TRUE ~ "Mix"
   ) |> factor(levels = c(
-    "97.5% Negative", "95% Negative", "Mix", "95% Positive", "97.5% Positive"
+    "97.5% Values <= 0", "95% Values <= 0", "Mix", "95% Values >= 0", "97.5% Values >= 0"
   ), ordered = TRUE)
 ) |> plotTextHeatmap2("", Signif)  + colorspace::scale_fill_discrete_diverging(
   palette = "Blue-Red", drop = FALSE, l1 = 60, rev = TRUE
@@ -301,11 +301,11 @@ ggplot2::ggsave(
   units = "cm", width = 6.5*4, height = 6.5*3)
 ggplot2::ggsave(
   plot = figure4$plot2,
-  filename = file.path(dirImages, "Figure4_Prototype4.pdf"),
+  filename = file.path(dirImages, "Figure4_Prototype7.pdf"),
   units = "cm", width = 6.5*4, height = 6.5*3)
 ggplot2::ggsave(
   plot = figure4$plot2,
-  filename = file.path(dirImages, "Figure4_Prototype4.png"),
+  filename = file.path(dirImages, "Figure4_Prototype7.png"),
   units = "cm", width = 6.5*4, height = 6.5*3)
 ggplot2::ggsave(
   plot = figure4$plotRaw,
