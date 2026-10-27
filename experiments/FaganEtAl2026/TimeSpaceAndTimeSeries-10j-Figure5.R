@@ -1,7 +1,7 @@
 # Setup: ######################################################################
 # Plot of Richness as a function of species preferences and land-use,
 # when species preferences are 100% 0.
-# Also functinally an overview plot of network structure.
+# Also functionally an overview plot of network structure.
 
 source("TimeSpaceAndTimeSeries-10h-PlotPreparations.R")
 source("TimeSpaceAndTimeSeries-10i-PreparationsRichness.R")
@@ -87,9 +87,9 @@ figure5$plotA <- lapply(
         )
       ) |> tidytable::mutate(
         SpeciesPreferences = tidytable::case_when(
-          SpeciesPreferences == "100% 0" ~ "Single Adaptation Type",
-          SpeciesPreferences == "50% 0, 50% 1" ~ "2 Adaptation Types",
-          SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Adaptation Types",
+          SpeciesPreferences == "100% 0" ~ "1 Preference Type",
+          SpeciesPreferences == "50% 0, 50% 1" ~ "2 Preference Types",
+          SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Preference Types",
           TRUE ~ SpeciesPreferences
         )
       ), CIs = 0.75
@@ -349,16 +349,16 @@ figure5$insetGrobs <- figure5$dataPers |> tidytable::filter(
   Intervention %in% c("(0)", "(0.5)", "(1)")
 ) |> tidytable::mutate(
   SpeciesPreferences = tidytable::case_when(
-    SpeciesPreferences == "100% 0" ~ "Single Adaptation Type",
-    SpeciesPreferences == "50% 0, 50% 1" ~ "2 Adaptation Types",
-    SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Adaptation Types",
+    SpeciesPreferences == "100% 0" ~ "Single Preference Type",
+    SpeciesPreferences == "50% 0, 50% 1" ~ "2 Preference Types",
+    SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Preference Types",
     TRUE ~ SpeciesPreferences
   )
 ) |> dplyr::group_by(
   SpeciesPreferences, Intervention
 ) |> dplyr::group_modify(
   .f = function(data, key) {
-    if (key$SpeciesPreferences == "2 Adaptation Types") {
+    if (key$SpeciesPreferences == "2 Preference Types") {
       # Image:
       tibblegrob <- tibble::tibble(
         grob = list(
@@ -423,7 +423,7 @@ figure5$insetGrobs <- figure5$dataPers |> tidytable::filter(
           Time = 27500, Value = 2.5
         )
       }
-    } else if (key$SpeciesPreferences == "Multiple Adaptation Types") {
+    } else if (key$SpeciesPreferences == "Multiple Preference Types") {
       # Image:
       tibblegrob <- tibble::tibble(
         grob = list(
@@ -504,7 +504,7 @@ figure5$plot <- ggpubr::ggarrange(
   plotlist = list(
     figure5$plotA[[2]] + ggpp::geom_grob(
       data = figure5$insetGrobs |> tidytable::filter(
-        SpeciesPreferences == "2 Adaptation Types"
+        SpeciesPreferences == "2 Preference Types"
       ),
       mapping = ggplot2::aes(x = Time, y = Value, label = grob)
     ),
@@ -512,7 +512,7 @@ figure5$plot <- ggpubr::ggarrange(
     figure5$plotC[[2]],
     figure5$plotA[[1]] + ggpp::geom_grob(
       data = figure5$insetGrobs |> tidytable::filter(
-        SpeciesPreferences == "Multiple Adaptation Types"
+        SpeciesPreferences == "Multiple Preference Types"
       ),
       mapping = ggplot2::aes(x = Time, y = Value, label = grob)
     ),
