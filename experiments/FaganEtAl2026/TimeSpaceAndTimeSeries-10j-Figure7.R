@@ -274,7 +274,7 @@ figure7$plotRaw <- ggpubr::ggarrange(
   nrow = 2
 )
 
-figure7$plot2 <-figure7$dataLogScale |> tidytable::filter(
+figure7$plot2 <- figure7$dataLogScale |> tidytable::filter(
   Time != "Time 0", Time != "Time Past", is.na(Subset)
 ) |> tidytable::mutate(
   Emphasis = Intervention %in% figure4$emphasise,
