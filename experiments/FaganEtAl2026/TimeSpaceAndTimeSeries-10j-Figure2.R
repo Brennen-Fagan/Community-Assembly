@@ -165,8 +165,9 @@ figure2$plotNetworks <- dplyr::bind_rows(lapply(
           panel.background = ggplot2::element_rect(
             color = NA, fill = scales::alpha("white", 0.4)
           ),
+          plot.background = ggplot2::element_blank(),
           legend.position = "none",
-          axis.text.y = ggplot2::element_text(
+          axis.text.y.left = ggplot2::element_text(
             margin = ggplot2::margin(r = -23),
             size = 9, vjust = 0.2
           ),
@@ -392,9 +393,9 @@ if (figure2$dist == defaultNicheDistance) {
       )
     ) |> tidytable::mutate(
       SpeciesPreferences = tidytable::case_when(
-        SpeciesPreferences == "100% 0" ~ "Single Adaptation Type",
-        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Adaptation Types",
-        SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Adaptation Types",
+        SpeciesPreferences == "100% 0" ~ "1 Preference Type",
+        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Preference Types",
+        SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Preference Types",
         TRUE ~ SpeciesPreferences
       )
     ), CIs = 0.75
