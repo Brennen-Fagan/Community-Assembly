@@ -109,7 +109,7 @@ abundanceSamples <- foreach::foreach(
   .libPaths(allLibraryPaths)
   # print(dir(allLibraryPaths))
   library(RMTRCode2); library(dplyr); library(foreach)
-  
+
   pc <- unlist(pc) # untibble so we are passing numerics.
   print(pc)
   retval <- simulationWrapper(
@@ -136,10 +136,15 @@ abundanceSamples <- foreach::foreach(
   )
   # Retrieve just the abundances, make sure to remove time column.
   totalAbundance <- retval$Abundance[nrow(retval$Abundance), -1] |> sum()
-  
+
   print(paste(paste(pc, collapse = " "), "done"))
   return(totalAbundance)
 }
 
 if (cores > 1)
   parallel::stopCluster(clust)
+
+abundanceSamples <- unlist(abundanceSamples)
+hist(abundanceSamples[1:100]/abundanceSamples[101:200] - 1, breaks = 20)
+hist(outer(abundanceSamples, abundanceSamples, FUN = function(x, y) x/y - 1),
+     breaks = 100)
