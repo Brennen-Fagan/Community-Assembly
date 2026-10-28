@@ -97,15 +97,15 @@ linetypePalette %assign% c(
   "50% 0, 50% 1" = "longdash",
   "Uniform(0, 1)" = "dotdash",
   # Paper Aliases
-  "Single Adaptation Type" = "solid",
-  "2 Adaptation Types" = "longdash",
-  "Multiple Adaptation Types" = "dotdash"
+  "1 Preference Type" = "solid",
+  "2 Preference Types" = "longdash",
+  "Multiple Preference Types" = "dotdash"
 )
 
 # Presentation Aliases
 # Shorter phrase for Unif that is still more descriptive.
-linetypePalette["Many Adaptation Types"] <-
-  linetypePalette["Multiple Adaptation Types"]
+linetypePalette["Many Preference Types"] <-
+  linetypePalette["Multiple Preference Types"]
 
 ### renames: ##################################################################
 # For presentation (i.e., "Arrival" is a working term, but not 100% accurate.)
