@@ -167,9 +167,9 @@ figureS7$dataSummary <- tidytable::bind_rows(
 figureS7$renameSpeciesPreferences <- function(dat) {
   dat |> tidytable::mutate(
     SpeciesPreferences = tidytable::case_when(
-      SpeciesPreferences == "100% 0" ~ "Single Adaptation Type",
-      SpeciesPreferences == "50% 0, 50% 1" ~ "2 Adaptation Types",
-      SpeciesPreferences == "Uniform(0, 1)" ~ "Many Adaptation Types",
+      SpeciesPreferences == "100% 0" ~ "Single Preference Type",
+      SpeciesPreferences == "50% 0, 50% 1" ~ "2 Preference Types",
+      SpeciesPreferences == "Uniform(0, 1)" ~ "Many Preference Types",
       TRUE ~ SpeciesPreferences
     )
   )
@@ -186,7 +186,7 @@ figureS7$renameSpeciesPreferences <- function(dat) {
 ###### Prep KDE Data: #####################################################
 # Goal: x = "Affinity", y = "Size", scatter plot at a time, with marginal
 # KDE plots, so that we can show how the distribution of species shifts
-# after the intervention for a system with uniform habitat adaptations.
+# after the intervention for a system with uniform habitat Preferences.
 
 ColExtInterventionStrings <- ColExt %>% dplyr::select(
   PatchAffinity, PoolPatch, InterventionPatchType
@@ -318,7 +318,7 @@ figureS7$plotB <- with(
             breaks = c(0, 0.5, 1)
           ) + ggplot2::theme_minimal(
           ) + ggplot2::labs(
-            x = if(time == 0) "Habitat Adaptation",
+            x = if(time == 0) "Habitat Preference",
             y = if(time == 0) "Species Size"
           ) + scale_color_manual(
             values = c("Basal" = "darkgreen", "Consumer" = "burlywood4")
