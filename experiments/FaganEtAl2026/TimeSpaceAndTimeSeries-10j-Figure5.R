@@ -508,7 +508,10 @@ figure5$plot <- ggpubr::ggarrange(
       ),
       mapping = ggplot2::aes(x = Time, y = Value, label = grob)
     ),
-    figure5$plotB[[2]],
+    figure5$plotB[[2]] + if(figure5$isSupplement) {
+      ggplot2::annotate("text", x = "(0.5)", y = 29,
+                        label = "2 Preference Types")
+    },
     figure5$plotC[[2]],
     figure5$plotA[[1]] + ggpp::geom_grob(
       data = figure5$insetGrobs |> tidytable::filter(
@@ -516,7 +519,10 @@ figure5$plot <- ggpubr::ggarrange(
       ),
       mapping = ggplot2::aes(x = Time, y = Value, label = grob)
     ),
-    figure5$plotB[[1]],
+    figure5$plotB[[1]] + if(figure5$isSupplement) {
+      ggplot2::annotate("text", x = "(0.5)", y = 29,
+                        label = "Multiple Preference Types")
+    },
     figure5$plotC[[1]]
   ),
   nrow = 2, ncol = 3, widths = c(1/3, 1/3, 1/3), common.legend = TRUE
