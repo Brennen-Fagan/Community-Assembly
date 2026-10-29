@@ -152,14 +152,20 @@ figure7$dataLogScale <- tidytable::bind_rows(
   Intervention, InterventionInitial, InterventionFinal, Metric, Subset,
   SpeciesPreferences, Time
 ) |> tidytable::summarise(      # Been told we want it 0-centred.
-  Average = 10^mean(Value) - 1, # Abusing that (new-old)/old = (new/old) - 1.
-  Median = 10^median(Value) - 1, # Abusing that (new-old)/old = (new/old) - 1.
-  StdDev = sd(Value),           # full: 10^(sum(log10(new/old))/length(new))-1.
-  CI025 = 10^quantile(Value, p = 0.025, na.rm = TRUE) - 1, # Some subsets
-  CI05 = 10^quantile(Value, p = 0.05, na.rm = TRUE) - 1, # have x/0.
-  CI95 = 10^quantile(Value, p = 0.95, na.rm = TRUE) - 1,
-  CI975 = 10^quantile(Value, p = 0.975, na.rm = TRUE) - 1,
-  CI0Pos = ecdf(Value)(0), # What point crosses 0?
+  # Shows consumer specific problem of no change 0 to 0 species (0/0 -> NaN)
+  NACount = sum(is.na(Value)),
+  # Abusing (new-old)/old = (new/old) - 1.
+  # Full: 10^(sum(log10(new/old))/length(new))-1.
+  Average = 10^mean(ifelse(is.nan(Value), 0, Value)) - 1,
+  Median = 10^median(ifelse(is.nan(Value), 0, Value)) - 1,
+  StdDev = sd(ifelse(is.nan(Value), 0, Value)),
+  # Some subsets have x/0.
+  CI025 = 10^quantile(ifelse(is.nan(Value), 0, Value), p = 0.025) - 1,
+  CI05 = 10^quantile(ifelse(is.nan(Value), 0, Value), p = 0.05) - 1,
+  CI95 = 10^quantile(ifelse(is.nan(Value), 0, Value), p = 0.95) - 1,
+  CI975 = 10^quantile(ifelse(is.nan(Value), 0, Value), p = 0.975) - 1,
+  # What point crosses 0?
+  CI0Pos = ecdf(ifelse(is.nan(Value), 0, Value))(0),
   .groups = "drop"
 ) |> dplyr::mutate( # Change labelling, dplyr for conversion (can't in dt)
   Time = factor(
@@ -212,42 +218,6 @@ figure7$dataRawValues <- figure7$dataBase |> tidytable::filter(
 
 ##### KEY: ####################################################################
 
-figure7$plot <- plotTextHeatmap(
-  figure7$dataLogScale |> tidytable::filter(
-    Time != "Time 0", Time != "Time Past", is.na(Subset)
-  ) |> tidytable::mutate(
-    Emphasis = Intervention %in% figure7$emphasise,
-    Average = Average
-  ),
-  ""
-) + colorspace::scale_fill_discrete_diverging(
-  palette = "Blue-Red", drop = FALSE, l1 = 60, rev = TRUE
-)
-
-figure7$plotB <- plotTextHeatmap(
-  figure7$dataLogScale |> tidytable::filter(
-    Time != "Time 0", Time != "Time Past", Subset == "Basal"
-  ) |> tidytable::mutate(
-    Emphasis = Intervention %in% figure7$emphasise,
-    Average = Average
-  ),
-  "Basal"
-) + colorspace::scale_fill_discrete_diverging(
-  palette = "Blue-Red", drop = FALSE, l1 = 60, rev = TRUE
-)
-
-figure7$plotC <- plotTextHeatmap(
-  figure7$dataLogScale |> tidytable::filter(
-    Time != "Time 0", Time != "Time Past", Subset == "Consumer"
-  ) |> tidytable::mutate(
-    Emphasis = Intervention %in% figure7$emphasise,
-    Average = Average
-  ),
-  "Consumer"
-) + colorspace::scale_fill_discrete_diverging(
-  palette = "Blue-Red", drop = FALSE, l1 = 60, rev = TRUE
-)
-
 figure7$plotRaw <- ggpubr::ggarrange(
   plotTextHeatmap(
     figure7$dataRawValues |> tidytable::filter(
@@ -274,10 +244,10 @@ figure7$plotRaw <- ggpubr::ggarrange(
   nrow = 2
 )
 
-figure7$plot2 <- figure7$dataLogScale |> tidytable::filter(
+figure7$plot <- figure7$dataLogScale |> tidytable::filter(
   Time != "Time 0", Time != "Time Past", is.na(Subset)
 ) |> tidytable::mutate(
-  Emphasis = Intervention %in% figure4$emphasise,
+  Emphasis = Intervention %in% figure7$emphasise,
   Average = Average,
   Signif = dplyr::case_when(
     CI0Pos < 0.025 ~ "97.5% Values >= 0",
@@ -286,26 +256,63 @@ figure7$plot2 <- figure7$dataLogScale |> tidytable::filter(
     CI0Pos > 0.95 ~ "95% Values <= 0",
     TRUE ~ "Mix"
   ) |> factor(levels = c(
-    "97.5% Values <= 0", "95% Values <= 0", "Mix", "95% Values >= 0", "97.5% Values >= 0"
+    "97.5% Values <= 0", "95% Values <= 0", "Mix",
+    "95% Values >= 0", "97.5% Values >= 0"
   ), ordered = TRUE)
-) |> plotTextHeatmap2("", Signif)  + colorspace::scale_fill_discrete_diverging(
+) |> plotTextHeatmap2(
+  "", Signif
+  )  + colorspace::scale_fill_discrete_diverging(
+  palette = "Blue-Red", drop = FALSE, l1 = 60, rev = TRUE
+)
+
+figure7$plotB <- figure7$dataLogScale |> tidytable::filter(
+  Time != "Time 0", Time != "Time Past", Subset == "Basal"
+) |> tidytable::mutate(
+  Emphasis = Intervention %in% figure7$emphasise,
+  Average = Average,
+  Signif = dplyr::case_when(
+    CI0Pos < 0.025 ~ "97.5% Values >= 0",
+    CI0Pos > 0.975 ~ "97.5% Values <= 0",
+    CI0Pos < 0.05 ~ "95% Values >= 0",
+    CI0Pos > 0.95 ~ "95% Values <= 0",
+    TRUE ~ "Mix"
+  ) |> factor(levels = c(
+    "97.5% Values <= 0", "95% Values <= 0", "Mix",
+    "95% Values >= 0", "97.5% Values >= 0"
+  ), ordered = TRUE)
+) |> plotTextHeatmap2(
+  "Basal", Signif
+)  + colorspace::scale_fill_discrete_diverging(
+  palette = "Blue-Red", drop = FALSE, l1 = 60, rev = TRUE
+)
+
+figure7$plotC <- figure7$dataLogScale |> tidytable::filter(
+  Time != "Time 0", Time != "Time Past", Subset == "Consumer"
+) |> tidytable::mutate(
+  Emphasis = Intervention %in% figure7$emphasise,
+  Average = Average,
+  Signif = dplyr::case_when(
+    CI0Pos < 0.025 ~ "97.5% Values >= 0",
+    CI0Pos > 0.975 ~ "97.5% Values <= 0",
+    CI0Pos < 0.05 ~ "95% Values >= 0",
+    CI0Pos > 0.95 ~ "95% Values <= 0",
+    TRUE ~ "Mix"
+  ) |> factor(levels = c(
+    "97.5% Values <= 0", "95% Values <= 0", "Mix",
+    "95% Values >= 0", "97.5% Values >= 0"
+  ), ordered = TRUE)
+) |> plotTextHeatmap2(
+  "Consumer", Signif
+)  + colorspace::scale_fill_discrete_diverging(
   palette = "Blue-Red", drop = FALSE, l1 = 60, rev = TRUE
 )
 
 ggplot2::ggsave(
   plot = figure7$plot,
-  filename = file.path(dirImages, "Figure7_Prototype3.pdf"),
-  units = "cm", width = 6.5*4, height = 6.5*3)
-ggplot2::ggsave(
-  plot = figure7$plot,
-  filename = file.path(dirImages, "Figure7_Prototype3.png"),
-  units = "cm", width = 6.5*4, height = 6.5*3)
-ggplot2::ggsave(
-  plot = figure7$plot2,
   filename = file.path(dirImages, "Figure7_Prototype4.pdf"),
   units = "cm", width = 6.5*4, height = 6.5*3)
 ggplot2::ggsave(
-  plot = figure7$plot2,
+  plot = figure7$plot,
   filename = file.path(dirImages, "Figure7_Prototype4.png"),
   units = "cm", width = 6.5*4, height = 6.5*3)
 ggplot2::ggsave(
