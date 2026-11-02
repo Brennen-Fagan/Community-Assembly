@@ -167,9 +167,9 @@ figureS7$dataSummary <- tidytable::bind_rows(
 figureS7$renameSpeciesPreferences <- function(dat) {
   dat |> tidytable::mutate(
     SpeciesPreferences = tidytable::case_when(
-      SpeciesPreferences == "100% 0" ~ "Single Preference Type",
-      SpeciesPreferences == "50% 0, 50% 1" ~ "2 Preference Types",
-      SpeciesPreferences == "Uniform(0, 1)" ~ "Many Preference Types",
+        SpeciesPreferences == "100% 0" ~ "Same Attribute Type",
+        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Attribute Types",
+        SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Attribute Types",
       TRUE ~ SpeciesPreferences
     )
   )
@@ -318,7 +318,7 @@ figureS7$plotB <- with(
             breaks = c(0, 0.5, 1)
           ) + ggplot2::theme_minimal(
           ) + ggplot2::labs(
-            x = if(time == 0) "Habitat Preference",
+            x = if(time == 0) "Habitat Attribute",
             y = if(time == 0) "Species Size"
           ) + scale_color_manual(
             values = c("Basal" = "darkgreen", "Consumer" = "burlywood4")

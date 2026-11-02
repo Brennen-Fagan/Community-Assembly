@@ -97,13 +97,15 @@ linetypePalette %assign% c(
   "50% 0, 50% 1" = "longdash",
   "Uniform(0, 1)" = "dotdash",
   # Paper Aliases
-  "1 Preference Type" = "solid",
-  "2 Preference Types" = "longdash",
-  "Multiple Preference Types" = "dotdash"
+  "Same Attribute Type" = "solid",
+  "2 Attribute Types" = "longdash",
+  "Multiple Attribute Types" = "dotdash"
 )
 
 # Presentation Aliases
 # Shorter phrase for Unif that is still more descriptive.
+linetypePalette["1 Attribute Type"] <-
+  linetypePalette["Same Attribute Type"]
 linetypePalette["Many Preference Types"] <-
   linetypePalette["Multiple Preference Types"]
 

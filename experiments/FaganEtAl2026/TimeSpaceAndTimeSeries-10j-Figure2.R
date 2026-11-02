@@ -96,9 +96,9 @@ figure2$plotA <- plotMeanAndInner(
     )
   ) |> tidytable::mutate(
     SpeciesPreferences = tidytable::case_when(
-      SpeciesPreferences == "100% 0" ~ "Single Adaptation Type",
-      SpeciesPreferences == "50% 0, 50% 1" ~ "2 Adaptation Types",
-      SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Adaptation Types",
+        SpeciesPreferences == "100% 0" ~ "Same Attribute Type",
+        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Attribute Types",
+        SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Attribute Types",
       TRUE ~ SpeciesPreferences
     )
   ), CIs = 0.75
@@ -393,9 +393,9 @@ if (figure2$dist == defaultNicheDistance) {
       )
     ) |> tidytable::mutate(
       SpeciesPreferences = tidytable::case_when(
-        SpeciesPreferences == "100% 0" ~ "1 Preference Type",
-        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Preference Types",
-        SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Preference Types",
+        SpeciesPreferences == "100% 0" ~ "Same Attribute Type",
+        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Attribute Types",
+        SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Attribute Types",
         TRUE ~ SpeciesPreferences
       )
     ), CIs = 0.75

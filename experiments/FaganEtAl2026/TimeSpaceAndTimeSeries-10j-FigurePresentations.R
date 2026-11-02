@@ -272,9 +272,9 @@ if (variant == "Networks") {
   figureNetworks$renameSpeciesPreferences <- function(dat) {
     dat |> tidytable::mutate(
       SpeciesPreferences = tidytable::case_when(
-        SpeciesPreferences == "100% 0" ~ "1 Adaptation Type",
-        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Adaptation Types",
-        SpeciesPreferences == "Uniform(0, 1)" ~ "Many Adaptation Types",
+        SpeciesPreferences == "100% 0" ~ "Same Attribute Type",
+        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Attribute Types",
+        SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Attribute Types",
         TRUE ~ SpeciesPreferences
       )
     )
@@ -1183,7 +1183,7 @@ if (variant == "Networks") {
                 breaks = c(0, 0.5, 1)
               ) + ggplot2::theme_minimal(
               ) + ggplot2::labs(
-                x = if(time == 0) "Habitat Adaptation",
+                x = if(time == 0) "Habitat Attribute",
                 y = if(time == 0) "Species Size"
               ) + scale_color_manual(
                 values = c("Basal" = "darkgreen", "Consumer" = "burlywood4")
@@ -1292,9 +1292,9 @@ if (variant == "Networks") {
       .groups = "drop" # (Simulations evenly weighted)
     ) |> tidytable::mutate(
       SpeciesPreferences = tidytable::case_when(
-        SpeciesPreferences == "100% 0" ~ "1 Adaptation Type",
-        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Adaptation Types",
-        SpeciesPreferences == "Uniform(0, 1)" ~ "Many Adaptation Types",
+        SpeciesPreferences == "100% 0" ~ "Same Attribute Type",
+        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Attribute Types",
+        SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Attribute Types",
         TRUE ~ SpeciesPreferences
       )
     )) |> ggplot2::ggplot(
@@ -1377,9 +1377,9 @@ if (variant == "Networks") {
       Average = mean(Value),.groups = "drop"
     ) |> tidytable::mutate(
       SpeciesPreferences = tidytable::case_when(
-        SpeciesPreferences == "100% 0" ~ "1 Adaptation Type",
-        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Adaptation Types",
-        SpeciesPreferences == "Uniform(0, 1)" ~ "Many Adaptation Types",
+        SpeciesPreferences == "100% 0" ~ "Same Attribute Type",
+        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Attribute Types",
+        SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Attribute Types",
         TRUE ~ SpeciesPreferences
       ),
       Linetype = ifelse(InterventionInitial != InterventionFinal, "dotted", "solid")
