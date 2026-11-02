@@ -358,7 +358,7 @@ figure5$insetGrobs <- figure5$dataPers |> tidytable::filter(
   SpeciesPreferences, Intervention
 ) |> dplyr::group_modify(
   .f = function(data, key) {
-    if (key$SpeciesPreferences == "2 Preference Types") {
+    if (key$SpeciesPreferences == "2 Attribute Types") {
       # Image:
       tibblegrob <- tibble::tibble(
         grob = list(
