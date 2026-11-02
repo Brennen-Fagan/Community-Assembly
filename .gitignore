@@ -30,6 +30,7 @@ experiments/**/Job[_]*
 *.zip
 
 **/*.png
+**/*.tif
 **/*.csv
 **/*.pdf
 *.csv

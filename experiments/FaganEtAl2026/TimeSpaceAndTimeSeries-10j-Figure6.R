@@ -453,13 +453,13 @@ figure6$plot <-
 figure6$suffix <- paste0("_", figure6$prefstring, "_", figure6$lustring)
 figure6$prefix <- "Figure6"
 figure6$iter <- "_Prototype3"
-figure6$ids <- c("", "", "A", "Networks", "B", "C", "D", "E")
-figure6$ext <- c(".png", rep(".pdf", 7))
+figure6$ids <- c("", "", "", "A", "Networks", "B", "C", "D", "E")
+figure6$ext <- c(".png", ".tif", rep(".pdf", 7))
 
 for (fnum in 1:8) {
   with(figure6, ggplot2::ggsave(
     plot = switch(fnum,
-                  plot, plot,
+                  plot, plot, plot,
                   plotA, plotNetworks, plotB, plotC, plotD, plotE),
     filename = file.path(dirImages,
                          paste0(prefix, ids[fnum], iter, suffix, ext[fnum])),

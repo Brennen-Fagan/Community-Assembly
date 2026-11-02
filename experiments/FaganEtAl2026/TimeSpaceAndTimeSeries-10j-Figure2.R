@@ -350,6 +350,9 @@ if (figure2$dist == defaultNicheDistance) {
   ggplot2::ggsave(plot = figure2$plot,
                   filename = file.path(dirImages, "Figure2_Prototype3.png"),
                   units = "cm", width = 6.5*4, height = 6.5*2)
+  ggplot2::ggsave(plot = figure2$plot,
+                  filename = file.path(dirImages, "Figure2_Prototype3.tif"),
+                  units = "cm", width = 6.5*4, height = 6.5*2)
   ggplot2::ggsave(plot = figure2$plotA,
                   filename = file.path(dirImages, "Figure2A_Prototype3.pdf"),
                   units = "cm", width = 6.5*3, height = 6.5*2)

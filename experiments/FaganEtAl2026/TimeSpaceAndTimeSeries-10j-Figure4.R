@@ -312,6 +312,10 @@ ggplot2::ggsave(
   units = "cm", width = 6.5*4, height = 6.5*3)
 ggplot2::ggsave(
   plot = figure4$plot,
+  filename = file.path(dirImages, "Figure4_Prototype7.tif"),
+  units = "cm", width = 6.5*4, height = 6.5*3)
+ggplot2::ggsave(
+  plot = figure4$plot,
   filename = file.path(dirImages, "Figure4_Prototype7.png"),
   units = "cm", width = 6.5*4, height = 6.5*3)
 ggplot2::ggsave(

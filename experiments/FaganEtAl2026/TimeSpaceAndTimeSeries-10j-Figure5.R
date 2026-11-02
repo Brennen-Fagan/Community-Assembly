@@ -538,7 +538,7 @@ if (figure5$isSupplement) {
 with(
   figure5,
   mapply(
-    list(plot, plot, plotA[[2]], plotB[[2]], plotC[[2]],
+    list(plot, plot, plot, plotA[[2]], plotB[[2]], plotC[[2]],
          plotA[[1]], plotB[[1]], plotC[[1]],
          ggplot2::ggplot(
          ) + ggplot2::coord_cartesian(
@@ -547,8 +547,8 @@ with(
            data = figure5$insetGrobs,
            mapping = ggplot2::aes(x = Time, y = Value, label = grob)
          )),
-    c("", "", "A", "B", "C", "D", "E", "F", "Inset"),
-    c(".png", rep(".pdf", 8)),
+    c("", "", "", "A", "B", "C", "D", "E", "F", "Inset"),
+    c(".png", ".tif", rep(".pdf", 8)),
     FUN = function(arg1, arg2, arg3) {
       ggplot2::ggsave(
         plot = arg1,
