@@ -375,6 +375,12 @@ if (figure2$dist == defaultNicheDistance) {
                          paste0("FigureS2_", figure2$dist, "_Prototype3.png")),
     units = "cm", width = 6.5*4, height = 6.5*2
   )
+  ggplot2::ggsave(
+    plot = figure2$plot,
+    filename = file.path(dirImages,
+                         paste0("FigureS2_", figure2$dist, "_Prototype3.tif")),
+    units = "cm", width = 6.5*4, height = 6.5*2
+  )
 }
 
 ##### Figure S1: #############################################################
@@ -444,5 +450,8 @@ if (figure2$dist == defaultNicheDistance) {
                   units = "cm", width = 6.5*3, height = 6.5*2)
   ggplot2::ggsave(plot = figure2$plotS1,
                   filename = file.path(dirImages, "FigureS1_Prototype1.pdf"),
+                  units = "cm", width = 6.5*3, height = 6.5*2)
+  ggplot2::ggsave(plot = figure2$plotS1,
+                  filename = file.path(dirImages, "FigureS1_Prototype1.tif"),
                   units = "cm", width = 6.5*3, height = 6.5*2)
 }

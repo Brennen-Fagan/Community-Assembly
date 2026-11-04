@@ -145,21 +145,15 @@ figureS9$plot <- ggplot2::ggplot(
 figureS9$suffix <- paste0("_", figureS9$prefstring, "_", figureS9$lustring)
 figureS9$prefix <- "FigureS9"
 figureS9$iter <- "_Prototype1"
-figureS9$ext <- c(".png", ".pdf")
+figureS9$ext <- c(".png", ".pdf", ".tif")
 
-with(figureS9,
-     ggplot2::ggsave(
-       plot = plot,
-       filename = file.path(dirImages, paste0(
-         prefix, iter, suffix, ext[1]
-       )),
-       units = "cm", width = 6.5*3, height = 6.5*2)
-)
-with(figureS9,
-     ggplot2::ggsave(
-       plot = plot,
-       filename = file.path(dirImages, paste0(
-         prefix, iter, suffix, ext[2]
-       )),
-       units = "cm", width = 6.5*3, height = 6.5*2)
-)
+for (extension in figureS9$ext) {
+  with(figureS9,
+       ggplot2::ggsave(
+         plot = plot,
+         filename = file.path(dirImages, paste0(
+           prefix, iter, suffix, extension
+         )),
+         units = "cm", width = 6.5*3, height = 6.5*2)
+  )
+}

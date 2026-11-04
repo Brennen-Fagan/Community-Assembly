@@ -360,7 +360,7 @@ for (i in 1+5*(0:3)) {
            )
     ),
     path = dirImages,
-    filename = paste0("FigureS7_RichnessAndKDEs_", i, ".png"),
+    filename = paste0("FigureS7_RichnessAndKDEs_", i, ".tif"),
     units = "cm", width = 20, height = 11
   )
 }

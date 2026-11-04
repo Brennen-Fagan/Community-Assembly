@@ -324,8 +324,16 @@ ggplot2::ggsave(
   filename = file.path(dirImages, "FigureS8_Basal.png"),
   units = "cm", width = 6.5*4, height = 6.5*3)
 ggplot2::ggsave(
+  plot = figure7$plotB,
+  filename = file.path(dirImages, "FigureS8_Basal.tif"),
+  units = "cm", width = 6.5*4, height = 6.5*3)
+ggplot2::ggsave(
   plot = figure7$plotC,
   filename = file.path(dirImages, "FigureS8_Consumer.png"),
+  units = "cm", width = 6.5*4, height = 6.5*3)
+ggplot2::ggsave(
+  plot = figure7$plotC,
+  filename = file.path(dirImages, "FigureS8_Consumer.tif"),
   units = "cm", width = 6.5*4, height = 6.5*3)
 ggplot2::ggsave(
   plot = figure7$plotRaw,

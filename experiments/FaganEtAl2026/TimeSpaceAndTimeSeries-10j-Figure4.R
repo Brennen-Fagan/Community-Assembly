@@ -323,10 +323,22 @@ ggplot2::ggsave(
   filename = file.path(dirImages, "FigureS3_Raw.png"),
   units = "cm", width = 6.5*4, height = 6.5*3)
 ggplot2::ggsave(
+  plot = figure4$plotRaw,
+  filename = file.path(dirImages, "FigureS3_Raw.tif"),
+  units = "cm", width = 6.5*4, height = 6.5*3)
+ggplot2::ggsave(
   plot = figure4$plotB,
   filename = file.path(dirImages, "FigureS4_Basal.png"),
   units = "cm", width = 6.5*4, height = 6.5*3)
 ggplot2::ggsave(
+  plot = figure4$plotB,
+  filename = file.path(dirImages, "FigureS4_Basal.tif"),
+  units = "cm", width = 6.5*4, height = 6.5*3)
+ggplot2::ggsave(
   plot = figure4$plotC,
   filename = file.path(dirImages, "FigureS4_Consumer.png"),
+  units = "cm", width = 6.5*4, height = 6.5*3)
+ggplot2::ggsave(
+  plot = figure4$plotC,
+  filename = file.path(dirImages, "FigureS4_Consumer.tif"),
   units = "cm", width = 6.5*4, height = 6.5*3)
