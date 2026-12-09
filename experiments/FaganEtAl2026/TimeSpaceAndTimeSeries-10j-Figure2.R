@@ -102,15 +102,15 @@ figure2$plotA <- plotMeanAndInner(
       TRUE ~ SpeciesPreferences
     )
   ), CIs = 0.75
-) + ggplot2::geom_point(
-  data = function(x) {x |> tidytable::filter(
-    PoolPatchSeed == figure2$graph$seed,
-    Intervention %in% c("(0)", "(0.5)", "(1)"),
-    abs(Time - figure2$graph$time) == min(abs(Time - figure2$graph$time))
-  )},
-  mapping = ggplot2::aes(fill = Intervention),
-  shape = 21,
-  color = "black"
+# ) + ggplot2::geom_point(
+#   data = function(x) {x |> tidytable::filter(
+#     PoolPatchSeed == figure2$graph$seed,
+#     Intervention %in% c("(0)", "(0.5)", "(1)"),
+#     abs(Time - figure2$graph$time) == min(abs(Time - figure2$graph$time))
+#   )},
+#   mapping = ggplot2::aes(fill = Intervention),
+#   shape = 21,
+#   color = "black"
 )  + ggplot2::labs(
   y = "Richness", tag = "a)"
 ) + ggplot2::guides(
@@ -118,10 +118,10 @@ figure2$plotA <- plotMeanAndInner(
   color = ggplot2::guide_legend(ncol = 5),
   fill = ggplot2::guide_legend(ncol = 5)
 ) + ggplot2::theme(
-  legend.position = c(0.215, 0.9),
+  legend.position = c(0.215, 0.92),
   legend.key.size = ggplot2::unit(0.75, "cm"),
   legend.background = ggplot2::element_rect(
-    fill = scales::alpha("white", 0.4),
+    fill = scales::alpha("white", 0.6),
     color = "black"),
   legend.text = ggplot2::element_text(
     hjust = 0.5, vjust = 0.5
@@ -256,12 +256,12 @@ figure2$plotsViolin <- lapply(
 figure2$plotsViolin[[1]] <- figure2$plotsViolin[[1]] + ggplot2::annotate(
   "text", x = c(1.5, 4.5), y = c(30, 20),
   label = c("Well\nAdapted", "Poorly\nAdapted"),
-  size = 4
+  size = 3, color = "grey30"
 ) + ggplot2::annotate(
   "segment",
   x = c(1, 4, 1, 2, 4, 5), xend = c(2, 5, 1, 2, 4, 5), # [ shape.
   y = c(25, 25, 25, 25, 25, 25), yend = c(25, 25, 23, 23, 27, 27),
-  size = 0.5
+  size = 0.5, color = "grey30"
 ) + ggplot2::labs(
   y = "Richness",
   x = "Habitat Type",
@@ -275,7 +275,7 @@ figure2$plotsViolin[[2]] <- figure2$plotsViolin[[2]] + ggplot2::labs(
   x = "Habitat Type",
   tag = "c)"
 ) + ggplot2::coord_cartesian(
-  ylim = c(0, richnessYMax), expand = FALSE
+  ylim = c(-1, richnessYMax), expand = FALSE
 ) + ggplot2::geom_text(
   data = function(x) {
     x |> tidytable::mutate(
@@ -291,10 +291,28 @@ figure2$plotsViolin[[2]] <- figure2$plotsViolin[[2]] + ggplot2::labs(
   },
   mapping = ggplot2::aes(label = Label),
   position = ggplot2::position_dodge(0.9)
+) + ggplot2::theme(
+  panel.grid.major.x = ggplot2::element_blank()
+) + ggplot2::annotate( # [ shape.
+  "segment",
+  x = rep(1:5, each = 3) + rep(c(-1/4, -1/4, 1/4), 5),
+  xend = rep(1:5, each = 3) + rep(c(1/4, -1/4, 1/4), 5),
+  y = -2 + rep(c(1, 1, 1), 5), yend = -2 + rep(c(1, 2, 2), 5),
+  size = 0.5, color = "grey30"
+) + ggplot2::annotate( # Indicator lines
+  "segment",
+  x = c(3/4, 5/4),
+  xend = c(1, 1.5),
+  y = c(13, 12), yend = c(18, 15),
+  size = 0.5, color = "grey30"
+) + ggplot2::annotate(
+  "text", x = c(1, 1.8), y = c(19.5, 16.5),
+  label = c("Basal", "Consumer"),
+  size = 3, color = "grey30"
 )
 
 figure2$plotsViolin[[3]] <- figure2$plotsViolin[[3]] + ggplot2::labs(
-  y = "Abundance",
+  y = "Total Abundance",
   x = "Habitat Type",
   tag = "d)"
 ) + ggplot2::scale_y_continuous(
@@ -303,7 +321,7 @@ figure2$plotsViolin[[3]] <- figure2$plotsViolin[[3]] + ggplot2::labs(
 )
 
 figure2$plotsViolin[[4]] <- figure2$plotsViolin[[4]] + ggplot2::labs(
-  y = "Abundance",
+  y = "Total Abundance",
   x = "Habitat Type",
   tag = "e)"
 ) + ggplot2::scale_y_continuous(
@@ -326,16 +344,25 @@ figure2$plotsViolin[[4]] <- figure2$plotsViolin[[4]] + ggplot2::labs(
   },
   mapping = ggplot2::aes(label = Label),
   position = ggplot2::position_dodge(0.9)
+) + ggplot2::theme(
+  panel.grid.major.x = ggplot2::element_blank()
+) + ggplot2::annotate(
+  "segment",
+  x = rep(1:5, each = 3) + rep(c(-1/4, -1/4, 1/4), 5),
+  xend = rep(1:5, each = 3) + rep(c(1/4, -1/4, 1/4), 5), # [ shape.
+  y = rep(c(10^-2, 10^-2, 10^-2), 5),
+  yend = rep(c(10^-2, 10^-0.5, 10^-0.5), 5),
+  size = 0.5, color = "grey30"
 )
 
 ##### Combine: ################################################################
 figure2$plot <- ggpubr::ggarrange(
   plotlist = list(
-    figure2$plotA + ggpp::geom_grob(
-      data = figure2$plotNetworks,
-      mapping = ggplot2::aes(x = Time, y = Value, label = grob),
-      vp.height = 0.3, vp.width = 0.35, default.alpha = 0.25
-    ),
+    figure2$plotA, #+ ggpp::geom_grob(
+      # data = figure2$plotNetworks,
+      # mapping = ggplot2::aes(x = Time, y = Value, label = grob),
+      # vp.height = 0.3, vp.width = 0.35, default.alpha = 0.25
+    #),
     cowplot::plot_grid(
       plotlist = figure2$plotsViolin, ncol = 2
     )
