@@ -154,7 +154,8 @@ figure5$plotB <- lapply(
     ) + ggplot2::scale_y_continuous(
       breaks = c(0, 10, 20, 30)
     ) + ggplot2::coord_cartesian(
-      ylim = c(0, 30), expand = FALSE
+      ylim = c(0, 30),
+      expand = FALSE
     ) + ggplot2::theme_minimal(
     ) + ggplot2::theme(
       plot.tag.position = c(0.01, 1),
@@ -502,23 +503,23 @@ figure5$plotC[[1]] <- figure5$plotC[[1]] + ggplot2::labs(tag = "f)")
 
 figure5$plot <- ggpubr::ggarrange(
   plotlist = list(
-    figure5$plotA[[2]] + ggpp::geom_grob(
-      data = figure5$insetGrobs |> tidytable::filter(
-        SpeciesPreferences == "2 Attribute Types"
-      ),
-      mapping = ggplot2::aes(x = Time, y = Value, label = grob)
-    ),
+    figure5$plotA[[2]], #+ ggpp::geom_grob(
+      # data = figure5$insetGrobs |> tidytable::filter(
+      #   SpeciesPreferences == "2 Attribute Types"
+      # ),
+      # mapping = ggplot2::aes(x = Time, y = Value, label = grob)
+    #),
     figure5$plotB[[2]] + if(figure5$isSupplement) {
       ggplot2::annotate("text", x = "(0.5)", y = 29,
                         label = "2 Attribute Types")
     },
     figure5$plotC[[2]],
-    figure5$plotA[[1]] + ggpp::geom_grob(
-      data = figure5$insetGrobs |> tidytable::filter(
-        SpeciesPreferences == "Multiple Attribute Types"
-      ),
-      mapping = ggplot2::aes(x = Time, y = Value, label = grob)
-    ),
+    figure5$plotA[[1]], #+ ggpp::geom_grob(
+      # data = figure5$insetGrobs |> tidytable::filter(
+      #   SpeciesPreferences == "Multiple Attribute Types"
+      # ),
+      # mapping = ggplot2::aes(x = Time, y = Value, label = grob)
+    # ),
     figure5$plotB[[1]] + if(figure5$isSupplement) {
       ggplot2::annotate("text", x = "(0.5)", y = 29,
                         label = "Multiple Attribute Types")
