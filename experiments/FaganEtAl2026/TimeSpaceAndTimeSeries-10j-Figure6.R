@@ -239,7 +239,8 @@ figure6$plotA <- plotMeanAndInner(
   fill = ggplot2::guide_legend(title = "Habitat Type",
                                override.aes = list(alpha = 1))
 ) + ggplot2::coord_cartesian(
-  ylim = c(0, richnessYMax),
+  # ylim = c(0, richnessYMax),
+  ylim = c(0, 17),
   xlim = c(0, 31000),
   expand = FALSE
 )
@@ -413,10 +414,10 @@ figure6$plotE <- ggplot2::ggplot(
 
 ##### Combine: ################################################################
 figure6$plot <-
-  figure6$plotA + ggplot2::scale_y_continuous(
-    breaks = c(0, 10, 20, 30, 40),
-    labels = c("0", "10", "20", "30", "")
-  ) +
+  figure6$plotA + #ggplot2::scale_y_continuous(
+    # breaks = c(0, 10, 20, 30, 40),
+    # labels = c("0", "10", "20", "30", "")
+  #) +
   figure6$plotB + ggplot2::theme(
     legend.position = "none"
   ) +
