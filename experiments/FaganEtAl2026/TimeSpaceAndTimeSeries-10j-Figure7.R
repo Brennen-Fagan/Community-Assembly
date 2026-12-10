@@ -11,6 +11,7 @@ source(file.path("R", "plotTextHeatmap2.R"))
 
 library(colorspace) # for diverging color scales with midpoint control.
 library(scales) # conversion to percentages
+library(patchwork) # legend stitching
 
 figure7 <- list(
   pref = "Uniform(0, 1)",
@@ -21,7 +22,6 @@ figure7 <- list(
 # Main Plots: #################################################################
 ### Plot 7: ###################################################################
 ##### Data: ###################################################################
-
 # Interventions store the time right before intervention, then the
 # time of the intervention itself. Retrieve this second time.
 # Note it is per-simulation (timescale set by PoolPatch effectively).
@@ -69,7 +69,7 @@ figure7$dataBase <- tidytable::bind_rows(
   by = c("PoolPatch", "PoolPatchSeed")
 ) |> tidytable::mutate(
   Metric = factor(Metric, levels = c("Alpha Hill:0", "Alpha Abundance"),
-                  labels = c("Richness", "Abundance"), ordered = TRUE),
+                  labels = c("Richness", "Total Abundance"), ordered = TRUE),
   Time = round(Time - InterventionTime, 6) # remove false differences
 ) |> tidytable::filter(
   Time >= -figure7$timeDiameter, Time <= 16000,
@@ -87,7 +87,7 @@ figure7$dataBase <- tidytable::bind_rows(
 # The differing goals, and differing amount of data we can use, suggests we
 # should look at two separate but similar analyses.
 figure7$dataLogScale <- figure7$dataBase |> tidytable::filter(
-  Metric %in% c("Richness", "Abundance")#,
+  Metric %in% c("Richness", "Total Abundance")#,
   # is.na(Subset) # Not overall values
 ) |> tidytable::separate_wider_delim(
   Subset, names = c("Subset", "Affinity"), delim = "_"
@@ -178,7 +178,7 @@ figure7$dataLogScale <- tidytable::bind_rows(
 )
 
 figure7$dataRawValues <- figure7$dataBase |> tidytable::filter(
-  Metric %in% c("Richness", "Abundance"),
+  Metric %in% c("Richness", "Total Abundance"),
   is.na(Subset) # Not overall values
 ) |> tidytable::mutate(
   Time = tidytable::case_when( # Create groupings for times.
@@ -228,18 +228,18 @@ figure7$plotRaw <- ggpubr::ggarrange(
     legendName = "Raw Values",
     scalestrans = scales::label_number(accuracy = 0.1)
   ) + ggplot2::scale_fill_viridis_d(
-    drop = FALSE
+    begin = 0.2
   ),
   plotTextHeatmap(
     figure7$dataRawValues |> tidytable::filter(
-      Time != "Time 0", Metric == "Abundance"
+      Time != "Time 0", Metric == "Total Abundance"
     ) |> tidytable::mutate(
       Emphasis = Intervention %in% figure7$emphasise
     ),
     legendName = "Raw Values", legendtrans = "log10",
     scalestrans = scales::label_number(accuracy = 1)
   ) + ggplot2::scale_fill_viridis_d(
-    drop = FALSE
+    begin = 0.2
   ),
   nrow = 2
 )
@@ -256,14 +256,67 @@ figure7$plot <- figure7$dataLogScale |> tidytable::filter(
     CI0Pos > 0.95 ~ "95% Values <= 0",
     TRUE ~ "Mix"
   ) |> factor(levels = c(
-    "97.5% Values <= 0", "95% Values <= 0", "Mix",
-    "95% Values >= 0", "97.5% Values >= 0"
+    "97.5% Values >= 0",
+    "95% Values >= 0",
+    "Mix",
+    "95% Values <= 0",
+    "97.5% Values <= 0"
   ), ordered = TRUE)
 ) |> plotTextHeatmap2(
   "", Signif
-  )  + colorspace::scale_fill_discrete_diverging(
-  palette = "Blue-Red", drop = FALSE, l1 = 60, rev = TRUE
+)  + colorspace::scale_fill_discrete_diverging(
+  palette = "Blue-Red", drop = FALSE, l1 = 60, rev = FALSE
 )
+
+# Gemini suggestion for how to add arrows to the legend.
+# Strategy is to open up the ggplot object and forcibly add on the arrows to
+# the legend bit.
+figure7$plot <- ggplot2::ggplotGrob(figure7$plot)
+figure7$arrows <- (ggplot() + annotate(
+  "text", x = 0.5, y = 0.89, label = "Increasing",
+  size = 3.3, fontface = "bold", hjust = 0.1
+) + annotate(
+  "segment", x = 0.5, xend = 0.5, y = 0.52, yend = 0.8,
+  arrow = arrow(length = unit(0.18, "cm"), type = "closed"), linewidth = 0.7
+) + annotate(
+  "segment", x = 0.5, xend = 0.5, y = 0.36, yend = 0.10,
+  arrow = arrow(length = unit(0.18, "cm"), type = "closed"), linewidth = 0.7
+) + annotate(
+  "text", x = 0.5, y = 0.01, label = "Decreasing",
+  size = 3.3, fontface = "bold", hjust = 0.1
+) + coord_cartesian(
+  xlim = c(0, 1), ylim = c(0, 1), clip = "off", expand = FALSE
+) + theme_void(
+) + ggplot2::theme(
+  plot.margin = ggplot2::margin(0, 2, 0, 0)
+)) |> ggplot2::ggplotGrob()
+
+# Identify where we need to modify.
+guide_idx <- which(figure7$plot$layout$name == "guide-box-right")
+if (length(guide_idx) == 0) {
+  # Fallback for ggplot2 < 3.5.0
+  guide_idx <- which(figure7$plot$layout$name == "guide-box")
+}
+
+# Add the additional bits.
+figure7$plotLegend <- figure7$plot$grobs[[guide_idx]]
+figure7$plotLegend <- gtable::gtable_add_cols(
+  figure7$plotLegend, widths = unit(0.3, "cm"), pos = 0
+)
+figure7$plotLegend <- gtable::gtable_add_grob(
+  figure7$plotLegend,
+  grobs = figure7$arrows,
+  t = 1, b = nrow(figure7$plotLegend),
+  l = 1, r = 1,
+  clip = "off"
+)
+
+# Insert everything back in and use patchwork to sew it up.
+guide_col <- figure7$plot$layout$l[guide_idx]
+figure7$plot$widths[guide_col] <- sum(figure7$plotLegend$widths)
+figure7$plot$grobs[[guide_idx]] <- figure7$plotLegend
+figure7$plot <- patchwork::wrap_elements(full = figure7$plot)
+# End-Gemini suggestion.
 
 figure7$plotB <- figure7$dataLogScale |> tidytable::filter(
   Time != "Time 0", Time != "Time Past", Subset == "Basal"
@@ -277,13 +330,16 @@ figure7$plotB <- figure7$dataLogScale |> tidytable::filter(
     CI0Pos > 0.95 ~ "95% Values <= 0",
     TRUE ~ "Mix"
   ) |> factor(levels = c(
-    "97.5% Values <= 0", "95% Values <= 0", "Mix",
-    "95% Values >= 0", "97.5% Values >= 0"
+    "97.5% Values >= 0",
+    "95% Values >= 0",
+    "Mix",
+    "95% Values <= 0",
+    "97.5% Values <= 0"
   ), ordered = TRUE)
 ) |> plotTextHeatmap2(
   "Basal", Signif
 )  + colorspace::scale_fill_discrete_diverging(
-  palette = "Blue-Red", drop = FALSE, l1 = 60, rev = TRUE
+  palette = "Blue-Red", drop = FALSE, l1 = 60, rev = FALSE
 )
 
 figure7$plotC <- figure7$dataLogScale |> tidytable::filter(
@@ -298,13 +354,16 @@ figure7$plotC <- figure7$dataLogScale |> tidytable::filter(
     CI0Pos > 0.95 ~ "95% Values <= 0",
     TRUE ~ "Mix"
   ) |> factor(levels = c(
-    "97.5% Values <= 0", "95% Values <= 0", "Mix",
-    "95% Values >= 0", "97.5% Values >= 0"
+    "97.5% Values >= 0",
+    "95% Values >= 0",
+    "Mix",
+    "95% Values <= 0",
+    "97.5% Values <= 0"
   ), ordered = TRUE)
 ) |> plotTextHeatmap2(
   "Consumer", Signif
-)  + colorspace::scale_fill_discrete_diverging(
-  palette = "Blue-Red", drop = FALSE, l1 = 60, rev = TRUE
+) + colorspace::scale_fill_discrete_diverging(
+  palette = "Blue-Red", drop = FALSE, l1 = 60, rev = FALSE
 )
 
 ggplot2::ggsave(
@@ -318,6 +377,14 @@ ggplot2::ggsave(
 ggplot2::ggsave(
   plot = figure7$plot,
   filename = file.path(dirImages, "Figure7_Prototype4.png"),
+  units = "cm", width = 6.5*4, height = 6.5*3)
+ggplot2::ggsave(
+  plot = figure7$plotRaw,
+  filename = file.path(dirImages, "FigureS7_Raw.png"),
+  units = "cm", width = 6.5*4, height = 6.5*3)
+ggplot2::ggsave(
+  plot = figure7$plotRaw,
+  filename = file.path(dirImages, "FigureS7_Raw.tif"),
   units = "cm", width = 6.5*4, height = 6.5*3)
 ggplot2::ggsave(
   plot = figure7$plotB,
@@ -335,8 +402,3 @@ ggplot2::ggsave(
   plot = figure7$plotC,
   filename = file.path(dirImages, "FigureS8_Consumer.tif"),
   units = "cm", width = 6.5*4, height = 6.5*3)
-ggplot2::ggsave(
-  plot = figure7$plotRaw,
-  filename = file.path(dirImages, "Figure7Raw_Prototype3.png"),
-  units = "cm", width = 6.5*4, height = 6.5*3)
-
