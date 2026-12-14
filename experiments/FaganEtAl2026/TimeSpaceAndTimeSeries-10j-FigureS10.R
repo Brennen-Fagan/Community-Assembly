@@ -95,24 +95,34 @@ figureS10$plotNetworks <- dplyr::bind_rows(lapply(
           ),
           plot.background = ggplot2::element_blank(),
           legend.position = "none",
-          axis.text.y.left = ggplot2::element_text(
-            margin = ggplot2::margin(r = -23),
-            size = 9, vjust = 0.2
-          ),
+          axis.text.y.left = if (env$Row$Intervention != "(0)") {
+            ggplot2::element_blank()
+            },
+          # ggplot2::element_text(
+          #   margin = ggplot2::margin(r = -23),
+          #   size = 9, vjust = 0.2
+          # ),
           axis.text.x = ggplot2::element_blank()
         ) + ggplot2::coord_cartesian(
-          xlim = c(-0.5, 1), ylim = c(0.01, 3)
-        # ) + ggplot2::ylab(
-        #   ""
+          xlim = c(0, 1), ylim = c(0.01, 3)
+        ) + ggplot2::ylab(
+          if (env$Row$Intervention == "(0)") "Size" else ""
         ) + ggplot2::scale_size(
           range = c(0.1, 2)
         )) |> ggplot2::ggplotGrob()
       ),
-      Scenario = scenario,
-      Habitat = habitat
+      SpeciesPreferences = scenario,
+      Intervention = habitat
     )
   }
-))
+)) |> tidytable::mutate(
+  SpeciesPreferences = tidytable::case_when(
+    SpeciesPreferences == "100% 0" ~ "Same Attribute Type",
+    SpeciesPreferences == "50% 0, 50% 1" ~ "2 Attribute Types",
+    SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Attribute Types",
+    TRUE ~ SpeciesPreferences
+  )
+)
 
 ##### Densities: ##############################################################
 
@@ -120,7 +130,8 @@ figureS10$plotNetworks <- dplyr::bind_rows(lapply(
 
 figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
   # Match A
-  Intervention %in% figureS10$pref
+  SpeciesPreferences %in% figureS10$pref,
+  Intervention %in% figureS10$habitats
 ) |> tidytable::mutate(
   SpeciesPreferences = tidytable::case_when(
     SpeciesPreferences == "100% 0" ~ "Same Attribute Type",
@@ -132,7 +143,8 @@ figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
   SpeciesPreferences, Intervention
 ) |> dplyr::group_modify(
   .f = function(data, key) {
-    if (key$SpeciesPreferences == "2 Attribute Types") {
+    if (key$SpeciesPreferences %in% 
+        c("Same Attribute Type", "2 Attribute Types")) {
       # Image:
       tibblegrob <- tibble::tibble(
         grob = list(
@@ -174,29 +186,6 @@ figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
           ) |> ggplot2::ggplotGrob()
         )
       )
-      
-      # Coordinates:
-      if (key$Intervention == "(0)") {
-        tibbleplace <- tibble::tibble(
-          Time = 7500, Value = 2.5
-        )
-      } else if (key$Intervention == "(0.25)") {
-        tibbleplace <- tibble::tibble(
-          Time = 12500, Value = 2.5
-        )
-      } else if (key$Intervention == "(0.5)") {
-        tibbleplace <- tibble::tibble(
-          Time = 17500, Value = 2.5
-        )
-      } else if (key$Intervention == "(0.75)") {
-        tibbleplace <- tibble::tibble(
-          Time = 22500, Value = 2.5
-        )
-      } else if (key$Intervention == "(1)") {
-        tibbleplace <- tibble::tibble(
-          Time = 27500, Value = 2.5
-        )
-      }
     } else if (key$SpeciesPreferences == "Multiple Attribute Types") {
       # Image:
       tibblegrob <- tibble::tibble(
@@ -234,32 +223,7 @@ figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
           ) |> ggplot2::ggplotGrob()
         )
       )
-      
-      # Coordinates:
-      if (key$Intervention == "(0)") {
-        tibbleplace <- tibble::tibble(
-          Time = 7500, Value = 22.5
-        )
-      } else if (key$Intervention == "(0.25)") {
-        tibbleplace <- tibble::tibble(
-          Time = 12500, Value = 22.5
-        )
-      } else if (key$Intervention == "(0.5)") {
-        tibbleplace <- tibble::tibble(
-          Time = 17500, Value = 22.5
-        )
-      } else if (key$Intervention == "(0.75)") {
-        tibbleplace <- tibble::tibble(
-          Time = 22500, Value = 22.5
-        )
-      } else if (key$Intervention == "(1)") {
-        tibbleplace <- tibble::tibble(
-          Time = 27500, Value = 22.5
-        )
-      }
     }
-    
-    tibblegrob <- dplyr::bind_cols(tibblegrob, tibbleplace)
     
     return(tibblegrob)
   }
@@ -268,8 +232,20 @@ figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
 ##
 
 # Use geom_grobs to plot as if we were using facets.
-ggpp::geom_grob(
-  data = figureS10$plotNetworks,
-  mapping = ggplot2::aes(x = Time, y = Value, label = grob),
-  vp.height = 0.3, vp.width = 0.35, default.alpha = 0.25
-  )
+# ggpp::geom_grob(
+#   data = figureS10$plotNetworks,
+#   mapping = ggplot2::aes(x = Time, y = Value, label = grob),
+#   vp.height = 0.3, vp.width = 0.35, default.alpha = 0.25
+#   )
+
+ggplot2::ggplot(figureS10$plotNetworks) + ggpp::geom_grob(
+  ggplot2::aes(
+    x = Intervention,
+    y = SpeciesPreferences,
+    label = grob
+  ),
+  vp.height = 0.3, vp.width = 0.3, default.alpha = 1
+) + ggplot2::theme_minimal(
+) + ggplot2::theme(
+  panel.grid = ggplot2::element_blank()
+)
