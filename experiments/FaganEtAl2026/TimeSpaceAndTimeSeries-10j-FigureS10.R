@@ -189,14 +189,14 @@ figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
               )
             ) + ggplot2::geom_col(
               show.legend = FALSE
-            ) + ggplot2::facet_grid(
-              . ~ Intervention
+              # ) + ggplot2::facet_grid(
+              #   . ~ Intervention
             ) + ggplot2::scale_color_manual(
               values = colorPalette,
               name = "Habitat Type"
             ) + ggplot2::scale_fill_manual(
               values = c("Basal" = "darkgreen", "Consumer" = "burlywood4")
-            ) + ggplot2::theme_void(
+              # ) + ggplot2::theme_void(
             ) + ggplot2::theme(
               plot.background = ggplot2::element_rect(fill = NA,
                                                       color = NA),
@@ -204,6 +204,19 @@ figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
               strip.text = ggplot2::element_text(size = 10)
             ) + ggplot2::coord_cartesian(
               expand = FALSE, ylim = c(0, 1)
+            ) + ggplot2::labs(
+              x = 
+                if (key$Intervention != "(0.5)" | 
+                    key$SpeciesPreferences != "Same Attribute Type") {
+                  ""
+                } else {
+                  "Species Trait"
+                },
+              y = if (key$Intervention == "(0)") {
+                "Presence"
+              } else {
+                ""
+              }
             )
           ) |> ggplot2::ggplotGrob()
         )
@@ -225,22 +238,35 @@ figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
             ) + ggplot2::geom_density(
               position = "stack",
               adjust = 1/2, linewidth = 0.5,
-              show.legend = FALSE
-            ) + ggplot2::facet_grid(
-              . ~ Intervention
+              show.legend = if (key$Intervention == "(0)") {TRUE} else {FALSE}
+              # ) + ggplot2::facet_grid(
+              #   . ~ Intervention
             ) + ggplot2::scale_color_manual(
-              values = colorPalette,
-              name = "Habitat Type"
+              values = colorPalette#,
+              # name = "Habitat Type"
             ) + ggplot2::scale_fill_manual(
-              values = c("Basal" = "darkgreen", "Consumer" = "burlywood4")
-            ) + ggplot2::theme_void(
+              values = c("Basal" = "darkgreen", "Consumer" = "burlywood4"),
+              name = ""
+              # ) + ggplot2::theme_void(
             ) + ggplot2::theme(
               plot.background = ggplot2::element_rect(fill = NA,
                                                       color = NA),
               panel.background = ggplot2::element_rect(fill = NA),
-              strip.text = ggplot2::element_text(size = 10)
+              strip.text = ggplot2::element_text(size = 10),
+              legend.position = "inside",
+              legend.position.inside = c(0.75, 0.75)
             ) + ggplot2::coord_cartesian(
               expand = FALSE
+            ) + ggplot2::labs(
+              # x = "Species Trait",
+              x = "",
+              y = if (key$Intervention == "(0)") {
+                "Density"
+              } else {
+                ""
+              }
+            ) + ggplot2::guides(
+              color = FALSE,
             )
           ) |> ggplot2::ggplotGrob()
         )
@@ -251,14 +277,8 @@ figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
   }
 )
 
-##
+##### Combine: ################################################################
 
-# Use geom_grobs to plot as if we were using facets.
-# ggpp::geom_grob(
-#   data = figureS10$plotNetworks,
-#   mapping = ggplot2::aes(x = Time, y = Value, label = grob),
-#   vp.height = 0.3, vp.width = 0.35, default.alpha = 0.25
-#   )
 
 # AI-Suggestion: use difference in layouts to pad first column to compensate for
 # having the y-axis labels/text.
@@ -298,8 +318,35 @@ figureS10$plotNetworks <- ggplot2::ggplot(
   labels = unique(figureS10$insetNetworks$Intervention),
   limits = with(figureS10, c(1 - panelExpansion, xpanels + panelExpansion)),
   expand = c(0, 0)
+) + ggplot2::labs(
+  x = "Habitat Type",
+  y = "Pool Scenario"
 )
 
+
+figureS10$plotDensities <- ggplot2::ggplot(
+  figureS10$insetGrobs
+) + ggpp::geom_grob(
+  ggplot2::aes(
+    x = as.numeric(Intervention) + 
+      ifelse(Intervention == "(0)", figureS10$panelShift, 0),
+    y = SpeciesPreferences,
+    label = grob
+  ),
+  vp.height = 0.3, vp.width = 0.23, default.alpha = 1
+) + ggplot2::theme_minimal(
+) + ggplot2::theme(
+  panel.grid = ggplot2::element_blank(),
+  axis.text.y = ggplot2::element_text(angle = 90, hjust = 0.5, vjust = 1)
+) + ggplot2::scale_x_continuous(
+  breaks = 1:figureS10$xpanels,
+  labels = unique(figureS10$insetNetworks$Intervention),
+  limits = with(figureS10, c(1 - panelExpansion, xpanels + panelExpansion)),
+  expand = c(0, 0)
+) + ggplot2::labs(
+  x = "Habitat Type",
+  y = "Pool Scenario"
+)
 
 ggplot2::ggsave(
   plot = figureS10$plotNetworks,
@@ -314,5 +361,21 @@ ggplot2::ggsave(
 ggplot2::ggsave(
   plot = figureS10$plotNetworks,
   filename = file.path(dirImages, "FigureS10_Prototype1.tif"),
+  units = "cm", width = figureS10$width, height = figureS10$height
+)
+
+ggplot2::ggsave(
+  plot = figureS10$plotDensities,
+  filename = file.path(dirImages, "FigureS11_Prototype1.pdf"),
+  units = "cm", width = figureS10$width, height = figureS10$height
+)
+ggplot2::ggsave(
+  plot = figureS10$plotDensities,
+  filename = file.path(dirImages, "FigureS11_Prototype1.png"),
+  units = "cm", width = figureS10$width, height = figureS10$height
+)
+ggplot2::ggsave(
+  plot = figureS10$plotDensities,
+  filename = file.path(dirImages, "FigureS11_Prototype1.tif"),
   units = "cm", width = figureS10$width, height = figureS10$height
 )
