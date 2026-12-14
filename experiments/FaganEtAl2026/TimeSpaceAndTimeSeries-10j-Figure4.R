@@ -263,9 +263,12 @@ figure4$plot <- figure4$dataLogScale |> tidytable::filter(
     "97.5% Values <= 0"
   ), ordered = TRUE)
 ) |> plotTextHeatmap2(
-  "", Signif
+  "Credibility Non-zero", Signif
 )  + colorspace::scale_fill_discrete_diverging(
   palette = "Blue-Red", drop = FALSE, l1 = 60, rev = FALSE
+) + ggplot2::theme(
+  legend.title = ggplot2::element_text(margin = ggplot2::margin(b = 12)),
+  legend.margin = ggplot2::margin(b = 11)
 )
 
 # Gemini suggestion for how to add arrows to the legend.
@@ -337,7 +340,7 @@ figure4$plotB <- figure4$dataLogScale |> tidytable::filter(
     "97.5% Values <= 0"
   ), ordered = TRUE)
 ) |> plotTextHeatmap2(
-  "Basal", Signif
+  "Basal Credibility Non-zero", Signif
 )  + colorspace::scale_fill_discrete_diverging(
   palette = "Blue-Red", drop = FALSE, l1 = 60, rev = FALSE
 )
@@ -361,7 +364,7 @@ figure4$plotC <- figure4$dataLogScale |> tidytable::filter(
     "97.5% Values <= 0"
   ), ordered = TRUE)
 ) |> plotTextHeatmap2(
-  "Consumer", Signif
+  "Consumer Credibility Non-zero", Signif
 ) + colorspace::scale_fill_discrete_diverging(
   palette = "Blue-Red", drop = FALSE, l1 = 60, rev = FALSE
 )
