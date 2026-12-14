@@ -123,16 +123,16 @@ figureS10$insetNetworks <- dplyr::bind_rows(lapply(
   }
 )) |> tidytable::mutate(
   SpeciesPreferences = tidytable::case_when(
-    SpeciesPreferences == "100% 0" ~ "Same Attribute Type",
-    SpeciesPreferences == "50% 0, 50% 1" ~ "2 Attribute Types",
-    SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Attribute Types",
+    SpeciesPreferences == "100% 0" ~ "Same Association Type",
+    SpeciesPreferences == "50% 0, 50% 1" ~ "2 Association Types",
+    SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Association Types",
     TRUE ~ SpeciesPreferences
   ),
   SpeciesPreferences = factor(
     SpeciesPreferences, levels = c(
-      "Same Attribute Type", 
-      "2 Attribute Types",
-      "Multiple Attribute Types"
+      "Same Association Type", 
+      "2 Association Types",
+      "Multiple Association Types"
     ), ordered = TRUE
   ),
   Intervention = droplevels(Intervention)
@@ -148,16 +148,16 @@ figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
   Intervention %in% figureS10$habitats
 ) |> tidytable::mutate(
   SpeciesPreferences = tidytable::case_when(
-    SpeciesPreferences == "100% 0" ~ "Same Attribute Type",
-    SpeciesPreferences == "50% 0, 50% 1" ~ "2 Attribute Types",
-    SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Attribute Types",
+    SpeciesPreferences == "100% 0" ~ "Same Association Type",
+    SpeciesPreferences == "50% 0, 50% 1" ~ "2 Association Types",
+    SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Association Types",
     TRUE ~ SpeciesPreferences
   ),
   SpeciesPreferences = factor(
     SpeciesPreferences, levels = c(
-      "Same Attribute Type", 
-      "2 Attribute Types",
-      "Multiple Attribute Types"
+      "Same Association Type", 
+      "2 Association Types",
+      "Multiple Association Types"
     ), ordered = TRUE
   ),
   Intervention = droplevels(Intervention)
@@ -166,7 +166,7 @@ figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
 ) |> dplyr::group_modify(
   .f = function(data, key) {
     if (key$SpeciesPreferences %in% 
-        c("Same Attribute Type", "2 Attribute Types")) {
+        c("Same Association Type", "2 Association Types")) {
       # Image:
       tibblegrob <- tibble::tibble(
         grob = list(
@@ -207,7 +207,7 @@ figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
             ) + ggplot2::labs(
               x = 
                 if (key$Intervention != "(0.5)" | 
-                    key$SpeciesPreferences != "Same Attribute Type") {
+                    key$SpeciesPreferences != "Same Association Type") {
                   ""
                 } else {
                   "Species Trait"
@@ -221,7 +221,7 @@ figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
           ) |> ggplot2::ggplotGrob()
         )
       )
-    } else if (key$SpeciesPreferences == "Multiple Attribute Types") {
+    } else if (key$SpeciesPreferences == "Multiple Association Types") {
       # Image:
       tibblegrob <- tibble::tibble(
         grob = list(
@@ -328,12 +328,11 @@ figureS10$plotDensities <- ggplot2::ggplot(
   figureS10$insetGrobs
 ) + ggpp::geom_grob(
   ggplot2::aes(
-    x = as.numeric(Intervention) + 
-      ifelse(Intervention == "(0)", figureS10$panelShift, 0),
+    x = as.numeric(Intervention) - 0.1,
     y = SpeciesPreferences,
     label = grob
   ),
-  vp.height = 0.3, vp.width = 0.23, default.alpha = 1
+  vp.height = 0.35, vp.width = 0.2, default.alpha = 1
 ) + ggplot2::theme_minimal(
 ) + ggplot2::theme(
   panel.grid = ggplot2::element_blank(),
