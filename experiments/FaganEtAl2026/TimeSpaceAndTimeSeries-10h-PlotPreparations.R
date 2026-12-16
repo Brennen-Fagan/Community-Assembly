@@ -99,7 +99,11 @@ linetypePalette %assign% c(
   # Paper Aliases
   "Same Attribute Type" = "solid",
   "2 Attribute Types" = "longdash",
-  "Multiple Attribute Types" = "dotdash"
+  "Multiple Attribute Types" = "dotdash",
+  # Paper Alt. Aliases
+  "Same Association Type" = "solid",
+  "2 Association Types" = "longdash",
+  "Multiple Association Types" = "dotdash"
 )
 
 # Presentation Aliases
@@ -108,6 +112,10 @@ linetypePalette["1 Attribute Type"] <-
   linetypePalette["Same Attribute Type"]
 linetypePalette["Many Preference Types"] <-
   linetypePalette["Multiple Preference Types"]
+linetypePalette["1 Association Type"] <-
+  linetypePalette["Same Association Type"]
+linetypePalette["Many Association Types"] <-
+  linetypePalette["Multiple Association Types"]
 
 ### renames: ##################################################################
 # For presentation (i.e., "Arrival" is a working term, but not 100% accurate.)

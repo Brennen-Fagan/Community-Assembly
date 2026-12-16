@@ -167,9 +167,9 @@ figureS7$dataSummary <- tidytable::bind_rows(
 figureS7$renameSpeciesPreferences <- function(dat) {
   dat |> tidytable::mutate(
     SpeciesPreferences = tidytable::case_when(
-        SpeciesPreferences == "100% 0" ~ "Same Attribute Type",
-        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Attribute Types",
-        SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Attribute Types",
+        SpeciesPreferences == "100% 0" ~ "Same Association Type",
+        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Association Types",
+        SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Association Types",
       TRUE ~ SpeciesPreferences
     )
   )
@@ -318,7 +318,7 @@ figureS7$plotB <- with(
             breaks = c(0, 0.5, 1)
           ) + ggplot2::theme_minimal(
           ) + ggplot2::labs(
-            x = if(time == 0) "Habitat Attribute",
+            x = if(time == 0) "Habitat Association",
             y = if(time == 0) "Species Size"
           ) + scale_color_manual(
             values = c("Basal" = "darkgreen", "Consumer" = "burlywood4")
@@ -360,7 +360,7 @@ for (i in 1+5*(0:3)) {
            )
     ),
     path = dirImages,
-    filename = paste0("FigureS7_RichnessAndKDEs_", i, ".tif"),
+    filename = paste0("FigureS7_RichnessAndKDEs_", i, ".png"),
     units = "cm", width = 20, height = 11
   )
 }

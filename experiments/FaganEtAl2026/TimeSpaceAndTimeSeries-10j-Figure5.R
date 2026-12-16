@@ -87,9 +87,9 @@ figure5$plotA <- lapply(
         )
       ) |> tidytable::mutate(
         SpeciesPreferences = tidytable::case_when(
-        SpeciesPreferences == "100% 0" ~ "Same Attribute Type",
-        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Attribute Types",
-        SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Attribute Types",
+        SpeciesPreferences == "100% 0" ~ "Same Association Type",
+        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Association Types",
+        SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Association Types",
           TRUE ~ SpeciesPreferences
         )
       ), CIs = 0.75
@@ -350,16 +350,16 @@ figure5$insetGrobs <- figure5$dataPers |> tidytable::filter(
   Intervention %in% c("(0)", "(0.5)", "(1)")
 ) |> tidytable::mutate(
   SpeciesPreferences = tidytable::case_when(
-        SpeciesPreferences == "100% 0" ~ "Same Attribute Type",
-        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Attribute Types",
-        SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Attribute Types",
+        SpeciesPreferences == "100% 0" ~ "Same Association Type",
+        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Association Types",
+        SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Association Types",
     TRUE ~ SpeciesPreferences
   )
 ) |> dplyr::group_by(
   SpeciesPreferences, Intervention
 ) |> dplyr::group_modify(
   .f = function(data, key) {
-    if (key$SpeciesPreferences == "2 Attribute Types") {
+    if (key$SpeciesPreferences == "2 Association Types") {
       # Image:
       tibblegrob <- tibble::tibble(
         grob = list(
@@ -424,7 +424,7 @@ figure5$insetGrobs <- figure5$dataPers |> tidytable::filter(
           Time = 27500, Value = 2.5
         )
       }
-    } else if (key$SpeciesPreferences == "Multiple Attribute Types") {
+    } else if (key$SpeciesPreferences == "Multiple Association Types") {
       # Image:
       tibblegrob <- tibble::tibble(
         grob = list(
@@ -505,24 +505,24 @@ figure5$plot <- ggpubr::ggarrange(
   plotlist = list(
     figure5$plotA[[2]], #+ ggpp::geom_grob(
       # data = figure5$insetGrobs |> tidytable::filter(
-      #   SpeciesPreferences == "2 Attribute Types"
+      #   SpeciesPreferences == "2 Association Types"
       # ),
       # mapping = ggplot2::aes(x = Time, y = Value, label = grob)
     #),
     figure5$plotB[[2]] + if(figure5$isSupplement) {
       ggplot2::annotate("text", x = "(0.5)", y = 29,
-                        label = "2 Attribute Types")
+                        label = "2 Association Types")
     },
     figure5$plotC[[2]],
     figure5$plotA[[1]], #+ ggpp::geom_grob(
       # data = figure5$insetGrobs |> tidytable::filter(
-      #   SpeciesPreferences == "Multiple Attribute Types"
+      #   SpeciesPreferences == "Multiple Association Types"
       # ),
       # mapping = ggplot2::aes(x = Time, y = Value, label = grob)
     # ),
     figure5$plotB[[1]] + if(figure5$isSupplement) {
       ggplot2::annotate("text", x = "(0.5)", y = 29,
-                        label = "Multiple Attribute Types")
+                        label = "Multiple Association Types")
     },
     figure5$plotC[[1]]
   ),
