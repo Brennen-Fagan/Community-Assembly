@@ -123,7 +123,7 @@ figure3$dataBase <- tidytable::bind_rows(
   by = c("PoolPatch", "PoolPatchSeed")
 ) |> tidytable::mutate(
   Metric = factor(Metric, levels = c("Alpha Hill:0", "Alpha Abundance"),
-                  labels = c("Richness", "Abundance"), ordered = TRUE),
+                  labels = c("Richness", "Total Abundance"), ordered = TRUE),
   Time = round(Time - InterventionTime, 6) # remove false differences
 ) |> tidytable::filter(
   Time <= 16000, # Need the start for the inset.
@@ -136,7 +136,7 @@ figure3$dataBase <- tidytable::bind_rows(
 # actual data, which makes it harder to portray the data accurately.
 figure3$dataOverallSummary <- figure3$dataBase |> tidytable::filter(
   Time > -1000,
-  Metric %in% c("Richness", "Abundance"),
+  Metric %in% c("Richness", "Total Abundance"),
   is.na(Subset) # Not overall values
 ) |> tidytable::mutate(
   Time = tidytable::case_when( # Create groupings for times.
@@ -169,7 +169,7 @@ figure3$dataOverallSummary <- figure3$dataBase |> tidytable::filter(
 # Same idea as the overall case, but split by guild.
 figure3$dataBCSupplement <- figure3$dataBase |> tidytable::filter(
   Time > -1000,
-  Metric %in% c("Richness", "Abundance"),
+  Metric %in% c("Richness", "Total Abundance"),
   !is.na(Subset) # Not overall values
 ) |> tidytable::separate_wider_delim(
   delim = "_", cols = Subset, names = c("Guild", "AffinityBins")
@@ -333,7 +333,7 @@ figure3$plotC <- ggplot2::ggplot(
 ##### E: ######################################################################
 figure3$plotD <- ggplot2::ggplot(
   figure3$dataOverallSummary |> tidytable::filter(
-    Metric == "Abundance", Time >= 0
+    Metric == "Total Abundance", Time >= 0
   ),
   aes(x = Time, y = Average,
       color = Intervention,
@@ -353,7 +353,7 @@ figure3$plotD <- ggplot2::ggplot(
   fill = ggplot2::guide_legend(override.aes = list(alpha = 1))
 ) + ggplot2::labs(
   x = "Time Since Intervention",
-  y = "Abundance",
+  y = "Total Abundance",
   tag = "d)"
 ) + ggplot2::coord_cartesian(
   ylim = c(1e-2, 1e5),
@@ -370,7 +370,7 @@ figure3$plotD <- ggplot2::ggplot(
 ##### F+G: ####################################################################
 figure3$plotE <- ggplot2::ggplot(
   figure3$dataBCSupplement |> tidytable::filter(
-    Metric == "Abundance", Time >= 0
+    Metric == "Total Abundance", Time >= 0
   ) |> dplyr::mutate(
     Guild = factor(Guild, ordered = TRUE, levels = c("Consumer", "Basal"))
     # Top-Bottom ordering
@@ -393,7 +393,7 @@ figure3$plotE <- ggplot2::ggplot(
   fill = ggplot2::guide_legend(override.aes = list(alpha = 1))
 ) + ggplot2::labs(
   x = "Time Since Intervention",
-  y = "Abundance",
+  y = "Total Abundance",
   tag = "e)"
 ) + ggplot2::coord_cartesian(
   ylim = c(1e-5, 1e5),

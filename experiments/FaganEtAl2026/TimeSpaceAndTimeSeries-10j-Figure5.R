@@ -208,7 +208,7 @@ figure5$plotC <- lapply(
       strip.text = ggplot2::element_text(color = NA),
       panel.spacing = ggplot2::unit(1, "lines")
     ) + ggplot2::labs(
-      y = "Abundance",
+      y = "Total Abundance",
       x = "Habitat Type"
     ) + ggplot2::guides(
       color = "none",
