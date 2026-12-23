@@ -414,10 +414,7 @@ figure6$plotE <- ggplot2::ggplot(
 
 ##### Combine: ################################################################
 figure6$plot <-
-  figure6$plotA + #ggplot2::scale_y_continuous(
-    # breaks = c(0, 10, 20, 30, 40),
-    # labels = c("0", "10", "20", "30", "")
-  #) +
+  figure6$plotA +
   figure6$plotB + ggplot2::theme(
     legend.position = "none"
   ) +

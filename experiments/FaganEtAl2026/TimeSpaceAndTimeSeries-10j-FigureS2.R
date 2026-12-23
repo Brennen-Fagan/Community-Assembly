@@ -8,7 +8,7 @@ source("TimeSpaceAndTimeSeries-10i-PreparationsRichness.R")
 source("TimeSpaceAndTimeSeries-10i-PreparationsAbund.R")
 source("TimeSpaceAndTimeSeries-10i-PreparationsPersistence.R")
 
-figureS10 <- list(
+figureS2 <- list(
   graph = list(
     seed = "2", # "11", "17", "2"!,
     time = 25000
@@ -24,7 +24,7 @@ figureS10 <- list(
 ##### Data: ###################################################################
 
 # Identify the graphs...
-figureS10$graph$specification <- diversitiesRichness |> tidytable::select(c(
+figureS2$graph$specification <- diversitiesRichness |> tidytable::select(c(
   # Which network:
   "Time", "Environment1",
   # Which File (Base):
@@ -41,26 +41,26 @@ figureS10$graph$specification <- diversitiesRichness |> tidytable::select(c(
   # Ease of Use
   "SpeciesPreferences", "Intervention"
 )) |> tidytable::filter(
-  SpeciesPreferences == figureS10$pref,
-  NicheDistance == figureS10$dist,
-  Intervention %in% figureS10$habitats,
-  PoolPatchSeed %in% figureS10$graph$seed,
-  Time == figureS10$graph$time
+  SpeciesPreferences == figureS2$pref,
+  NicheDistance == figureS2$dist,
+  Intervention %in% figureS2$habitats,
+  PoolPatchSeed %in% figureS2$graph$seed,
+  Time == figureS2$graph$time
 ) |> tidytable::distinct(
 )
 
 # ... and then generate them visually.
-figureS10$graph$networks <- generateNetworks(figureS10$graph$specification,
+figureS2$graph$networks <- generateNetworks(figureS2$graph$specification,
                                              Date = "2025-07-30", split = TRUE)
 
 # Persistence data: why? Because we're using persistence as a weight, followed
 # with by species aggregation. That way approximately we are picking a random
 # simulation, a random time, and then a random species, the plot shows the
 # probability we would get a certain land-use preference out.
-figureS10$dataPers <- Pers |> tidytable::filter(
-  SpeciesPreferences %in% figureS10$pref,
+figureS2$dataPers <- Pers |> tidytable::filter(
+  SpeciesPreferences %in% figureS2$pref,
   NicheDistance == defaultNicheDistance,
-  Intervention %in% figureS10$habitats,
+  Intervention %in% figureS2$habitats,
   PoolPatchSeed %in% basePoolPatchSeeds
 ) |> tidytable::filter(
   In < Stop, Out > Start # Not things outside of [Start, Stop]
@@ -82,9 +82,9 @@ figureS10$dataPers <- Pers |> tidytable::filter(
 )
 
 ##### Networks: ###############################################################
-figureS10$insetNetworks <- dplyr::bind_rows(lapply(
-  figureS10$graph$networks$Envs, function(env) {
-    habitat <- env$Row$Intervention 
+figureS2$insetNetworks <- dplyr::bind_rows(lapply(
+  figureS2$graph$networks$Envs, function(env) {
+    habitat <- env$Row$Intervention
     scenario <- env$Row$SpeciesPreferences
     tibble::tibble(
       grob = list(
@@ -99,10 +99,6 @@ figureS10$insetNetworks <- dplyr::bind_rows(lapply(
           axis.text.y.left = if (env$Row$Intervention != "(0)") {
             ggplot2::element_blank()
           },
-          # ggplot2::element_text(
-          #   margin = ggplot2::margin(r = -23),
-          #   size = 9, vjust = 0.2
-          # ),
           axis.text.x = ggplot2::element_blank()
         ) + ggplot2::coord_cartesian(
           xlim = c(0, 1), ylim = c(0.01, 3)
@@ -111,10 +107,10 @@ figureS10$insetNetworks <- dplyr::bind_rows(lapply(
         ) + ggplot2::scale_size(
           range = c(0.1, 2)
         ) + ggh4x::force_panelsizes(
-          total_width = 
-            ggplot2::unit(figureS10$width / (length(figureS10$habitats)+1), "cm"), 
-          total_height = 
-            ggplot2::unit(figureS10$height / (length(figureS10$pref)+1), "cm")
+          total_width =
+            ggplot2::unit(figureS2$width / (length(figureS2$habitats)+1), "cm"),
+          total_height =
+            ggplot2::unit(figureS2$height / (length(figureS2$pref)+1), "cm")
         )) |> ggplot2::ggplotGrob()
       ),
       SpeciesPreferences = scenario,
@@ -130,7 +126,7 @@ figureS10$insetNetworks <- dplyr::bind_rows(lapply(
   ),
   SpeciesPreferences = factor(
     SpeciesPreferences, levels = c(
-      "Same Association Type", 
+      "Same Association Type",
       "2 Association Types",
       "Multiple Association Types"
     ), ordered = TRUE
@@ -142,10 +138,10 @@ figureS10$insetNetworks <- dplyr::bind_rows(lapply(
 
 # Use tricks from above to make the location placement easier.
 
-figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
+figureS2$insetGrobs <- figureS2$dataPers |> tidytable::filter(
   # Match A
-  SpeciesPreferences %in% figureS10$pref,
-  Intervention %in% figureS10$habitats
+  SpeciesPreferences %in% figureS2$pref,
+  Intervention %in% figureS2$habitats
 ) |> tidytable::mutate(
   SpeciesPreferences = tidytable::case_when(
     SpeciesPreferences == "100% 0" ~ "Same Association Type",
@@ -155,7 +151,7 @@ figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
   ),
   SpeciesPreferences = factor(
     SpeciesPreferences, levels = c(
-      "Same Association Type", 
+      "Same Association Type",
       "2 Association Types",
       "Multiple Association Types"
     ), ordered = TRUE
@@ -165,7 +161,7 @@ figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
   SpeciesPreferences, Intervention
 ) |> dplyr::group_modify(
   .f = function(data, key) {
-    if (key$SpeciesPreferences %in% 
+    if (key$SpeciesPreferences %in%
         c("Same Association Type", "2 Association Types")) {
       # Image:
       tibblegrob <- tibble::tibble(
@@ -189,14 +185,11 @@ figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
               )
             ) + ggplot2::geom_col(
               show.legend = FALSE
-              # ) + ggplot2::facet_grid(
-              #   . ~ Intervention
             ) + ggplot2::scale_color_manual(
               values = colorPalette,
               name = "Habitat Type"
             ) + ggplot2::scale_fill_manual(
               values = c("Basal" = "darkgreen", "Consumer" = "burlywood4")
-              # ) + ggplot2::theme_void(
             ) + ggplot2::theme(
               plot.background = ggplot2::element_rect(fill = NA,
                                                       color = NA),
@@ -205,8 +198,8 @@ figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
             ) + ggplot2::coord_cartesian(
               expand = FALSE, ylim = c(0, 1)
             ) + ggplot2::labs(
-              x = 
-                if (key$Intervention != "(0.5)" | 
+              x =
+                if (key$Intervention != "(0.5)" |
                     key$SpeciesPreferences != "Same Association Type") {
                   ""
                 } else {
@@ -232,22 +225,17 @@ figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
                 weight = Persistence,
                 fill = factor(SpeciesType, ordered = TRUE,
                               levels = c("Consumer", "Basal")),
-                # group = interaction(Intervention, SpeciesType),
                 color = Intervention
               )
             ) + ggplot2::geom_density(
               position = "stack",
               adjust = 1/2, linewidth = 0.5,
               show.legend = if (key$Intervention == "(0)") {TRUE} else {FALSE}
-              # ) + ggplot2::facet_grid(
-              #   . ~ Intervention
             ) + ggplot2::scale_color_manual(
-              values = colorPalette#,
-              # name = "Habitat Type"
+              values = colorPalette
             ) + ggplot2::scale_fill_manual(
               values = c("Basal" = "darkgreen", "Consumer" = "burlywood4"),
               name = ""
-              # ) + ggplot2::theme_void(
             ) + ggplot2::theme(
               plot.background = ggplot2::element_rect(fill = NA,
                                                       color = NA),
@@ -258,7 +246,6 @@ figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
             ) + ggplot2::coord_cartesian(
               expand = FALSE
             ) + ggplot2::labs(
-              # x = "Species Trait",
               x = "",
               y = if (key$Intervention == "(0)") {
                 "Density"
@@ -272,7 +259,7 @@ figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
         )
       )
     }
-    
+
     return(tibblegrob)
   }
 )
@@ -282,29 +269,16 @@ figureS10$insetGrobs <- figureS10$dataPers |> tidytable::filter(
 
 # AI-Suggestion: use difference in layouts to pad first column to compensate for
 # having the y-axis labels/text.
-# figureS10$panel1 <- 
-#   with(figureS10$insetNetworks$grob[[1]], layout[layout$name == "panel", "l"])
-# figureS10$panel2 <- 
-#   with(figureS10$insetNetworks$grob[[2]], layout[layout$name == "panel", "l"])
-# figureS10$panelBonus <- with(figureS10, {
-#   grid::convertWidth(
-#     sum(insetNetworks$grob[[1]]$widths[1:(panel1-1)]) - 
-#       sum(insetNetworks$grob[[2]]$widths[1:(panel2-1)])
-#     , "cm", valueOnly = TRUE
-#   )
-# })
-figureS10$xpanels <- length(unique(figureS10$insetNetworks$Intervention))
-figureS10$panelExpansion <- 0.6 # AI suggests this is the default?
-# figureS10$panelSpan <- with(figureS10, xpanels - 1 + 2 * panelExpansion)
-# figureS10$panelShift <- with(figureS10, (panelBonus / 2) / (width / panelSpan))
-figureS10$panelShift <- -0.05 # Good enough, but not perfect!
+figureS2$xpanels <- length(unique(figureS2$insetNetworks$Intervention))
+figureS2$panelExpansion <- 0.6 # AI suggests this is the default?
+figureS2$panelShift <- -0.05 # Good enough, but not perfect!
 
-figureS10$plotNetworks <- ggplot2::ggplot(
-  figureS10$insetNetworks
+figureS2$plotNetworks <- ggplot2::ggplot(
+  figureS2$insetNetworks
 ) + ggpp::geom_grob(
   ggplot2::aes(
-    x = as.numeric(Intervention) + 
-      ifelse(Intervention == "(0)", figureS10$panelShift, 0),
+    x = as.numeric(Intervention) +
+      ifelse(Intervention == "(0)", figureS2$panelShift, 0),
     y = SpeciesPreferences,
     label = grob
   ),
@@ -314,9 +288,9 @@ figureS10$plotNetworks <- ggplot2::ggplot(
   panel.grid = ggplot2::element_blank(),
   axis.text.y = ggplot2::element_text(angle = 90, hjust = 0.5, vjust = 1)
 ) + ggplot2::scale_x_continuous(
-  breaks = 1:figureS10$xpanels,
-  labels = unique(figureS10$insetNetworks$Intervention),
-  limits = with(figureS10, c(1 - panelExpansion, xpanels + panelExpansion)),
+  breaks = 1:figureS2$xpanels,
+  labels = unique(figureS2$insetNetworks$Intervention),
+  limits = with(figureS2, c(1 - panelExpansion, xpanels + panelExpansion)),
   expand = c(0, 0)
 ) + ggplot2::labs(
   x = "Habitat Type",
@@ -324,8 +298,8 @@ figureS10$plotNetworks <- ggplot2::ggplot(
 )
 
 
-figureS10$plotDensities <- ggplot2::ggplot(
-  figureS10$insetGrobs
+figureS2$plotDensities <- ggplot2::ggplot(
+  figureS2$insetGrobs
 ) + ggpp::geom_grob(
   ggplot2::aes(
     x = as.numeric(Intervention) - 0.1,
@@ -338,9 +312,9 @@ figureS10$plotDensities <- ggplot2::ggplot(
   panel.grid = ggplot2::element_blank(),
   axis.text.y = ggplot2::element_text(angle = 90, hjust = 0.5, vjust = 1)
 ) + ggplot2::scale_x_continuous(
-  breaks = 1:figureS10$xpanels,
-  labels = unique(figureS10$insetNetworks$Intervention),
-  limits = with(figureS10, c(1 - panelExpansion, xpanels + panelExpansion)),
+  breaks = 1:figureS2$xpanels,
+  labels = unique(figureS2$insetNetworks$Intervention),
+  limits = with(figureS2, c(1 - panelExpansion, xpanels + panelExpansion)),
   expand = c(0, 0)
 ) + ggplot2::labs(
   x = "Habitat Type",
@@ -348,33 +322,33 @@ figureS10$plotDensities <- ggplot2::ggplot(
 )
 
 ggplot2::ggsave(
-  plot = figureS10$plotNetworks,
-  filename = file.path(dirImages, "FigureS10_Prototype1.pdf"),
-  units = "cm", width = figureS10$width, height = figureS10$height
+  plot = figureS2$plotNetworks,
+  filename = file.path(dirImages, "FigureS2_Prototype1.pdf"),
+  units = "cm", width = figureS2$width, height = figureS2$height
 )
 ggplot2::ggsave(
-  plot = figureS10$plotNetworks,
-  filename = file.path(dirImages, "FigureS10_Prototype1.png"),
-  units = "cm", width = figureS10$width, height = figureS10$height
+  plot = figureS2$plotNetworks,
+  filename = file.path(dirImages, "FigureS2_Prototype1.png"),
+  units = "cm", width = figureS2$width, height = figureS2$height
 )
 ggplot2::ggsave(
-  plot = figureS10$plotNetworks,
-  filename = file.path(dirImages, "FigureS10_Prototype1.tif"),
-  units = "cm", width = figureS10$width, height = figureS10$height
+  plot = figureS2$plotNetworks,
+  filename = file.path(dirImages, "FigureS2_Prototype1.tif"),
+  units = "cm", width = figureS2$width, height = figureS2$height
 )
 
 ggplot2::ggsave(
-  plot = figureS10$plotDensities,
-  filename = file.path(dirImages, "FigureS11_Prototype1.pdf"),
-  units = "cm", width = figureS10$width, height = figureS10$height
+  plot = figureS2$plotDensities,
+  filename = file.path(dirImages, "FigureS7_Prototype1.pdf"),
+  units = "cm", width = figureS2$width, height = figureS2$height
 )
 ggplot2::ggsave(
-  plot = figureS10$plotDensities,
-  filename = file.path(dirImages, "FigureS11_Prototype1.png"),
-  units = "cm", width = figureS10$width, height = figureS10$height
+  plot = figureS2$plotDensities,
+  filename = file.path(dirImages, "FigureS7_Prototype1.png"),
+  units = "cm", width = figureS2$width, height = figureS2$height
 )
 ggplot2::ggsave(
-  plot = figureS10$plotDensities,
-  filename = file.path(dirImages, "FigureS11_Prototype1.tif"),
-  units = "cm", width = figureS10$width, height = figureS10$height
+  plot = figureS2$plotDensities,
+  filename = file.path(dirImages, "FigureS7_Prototype1.tif"),
+  units = "cm", width = figureS2$width, height = figureS2$height
 )

@@ -1,78 +1,140 @@
-
+### Networks oriented: ######################################################
+#### Setup: #################################################################
+##### Resources: ############################################################
+# Data:
 source("TimeSpaceAndTimeSeries-10h-PlotPreparations.R")
 source("TimeSpaceAndTimeSeries-10i-PreparationsRichness.R")
 
+load("TSTS_Interventions_10a1.RData")
+InterventionTimes <- InterventionTimes |> tidytable::select(
+  -tidytable::starts_with("Intervention")
+) # Only for the base cases, so Intervention information all NA.
+
+# Functions:
+source(file.path("R", "flattenDiversity.R")) # Req'd by below
+source(file.path("R", "generateNetworks.R")) # To create inset graphs.
+library(patchwork) # Plot assembly
+library(ggExtra) # N6 marginal distributions
+
+##### Data Management: ######################################################
 figureS9 <- list(
-  # pref = "100% 0",
-  # pref = "50% 0, 50% 1",
-  pref = "Uniform(0, 1)",
-  luinitl = c("(0)", "(0.5)", "(1)"), # Land Use INITiaL
-  lufinal = c("(0)", "(0.5)", "(1)") # Land Use FINAL
-  # luinitl = c("(0)", "(0.25)", "(0.5)", "(0.75)", "(1)"),
-  # lufinal = c("(0)", "(0.25)", "(0.5)", "(0.75)", "(1)")
-)
-
-figureS9$prefstring <- switch(
-  figureS9$pref,
-  "100% 0" = "1000",
-  "50% 0, 50% 1" = "5050",
-  "Uniform(0, 1)" = "Unif"
-)
-
-figureS9$lustring <- paste0(
-  length(figureS9$luinitl),"to",length(figureS9$lufinal)
-)
-
-# Main Plots: #################################################################
-### Plot 9: ###################################################################
-##### Data: ###################################################################
-
-figureS9$interventionTimes <- diversitiesRichness |> tidytable::filter(
-  NicheDistance == defaultNicheDistance,
-  PoolPatchSeed %in% basePoolPatchSeeds,
-  Metric == "Alpha Hill:0",
-  is.na(Subset), # Won't matter, so less data
-  InterventionInitial != InterventionFinal
-) |> tidytable::select(
-  PoolPatch, PoolPatchSeed, Time
-) |> tidytable::group_by(
-  PoolPatch, PoolPatchSeed
-) |> tidytable::summarise(
-  Time = min(
-    Time[round(Time, 6)!=round(min(Time), 6)]
-  ), # Not min(Time) but the next time.
-  .groups = "drop"
-)
-
-figureS9$data <- diversitiesRichness |> tidytable::filter(
-  SpeciesPreferences == figureS9$pref,
-  InterventionInitial %in% figureS9$luinitl,
-  InterventionFinal %in% figureS9$lufinal,
-  NicheDistance == defaultNicheDistance,
-  PoolPatchSeed %in% basePoolPatchSeeds,
-  Metric == "Alpha Hill:0" ,
-  is.na(Subset)
-) |> tidytable::left_join(
-  figureS9$interventionTimes |> tidytable::rename(
-    InterventionTime = Time
+  graph = list(
+    # Note that, unusually, we need all max(time), but only seed for others.
+    seed = "2", # "11", "17", "2"!,                 # for examples
+    time = c(100, 2000, 25000),                     # for examples
+    timeInterventions = c(0, 10, 100, 1000, 10000), # for examples
+    pref = c("100% 0", "Uniform(0, 1)"),            # for KDEs
+    interventions = c("(0)", "(0.5)", "(1)",        # for KDEs
+                      "(0)->(0.5)", "(0.5)->(0)")   # for examples
   ),
-  by = c("PoolPatch", "PoolPatchSeed")
+  interventions = c("(0)", "(0)->(0.5)", "(0.5)->(0)",
+                    "(0.5)", "(0.5)->(1)", "(1)"),
+  ci = 0.75
+)
+
+# Apply initial specification set-up, but then identify practical times
+# post-intervention rather than the approximates supplied above for the
+# examples.
+figureS9$graph$specification <-
+  diversitiesRichness |> tidytable::select(c(
+    # Which network:
+    "Time", "Environment1",
+    # Which File (Base):
+    "PoolPatch", "PoolPatchSeed", "Interactions", "InteractionsSeed",
+    "Events", "EventsSeed", "InitialConditions", "InitialConditionsSeed",
+    "Dispersal", "NicheDistance",
+    # Oops, there was a collision causing human readable to replace machine.
+    # Will be replaced SpeciesAffinity#2 with -> SpeciesPreferences.
+    "SpeciesAffinity",
+    "SpeciesAffinitySeed", "PatchAffinity", "PatchAffinitySeed",
+    # Which File (Intervention):
+    "InterventionPatchType", "InterventionPatchSeed", "InterventionTimeType",
+    "InterventionTimeSeed", "InterventionDispersal",
+    "InterventionNicheDistance",
+    # Ease of Use
+    "SpeciesPreferences", "Intervention"
+  )) |> tidytable::left_join(
+    InterventionTimes |> tidytable::select(
+      TimeIntervention, PoolPatch:PatchAffinitySeed
+    ),
+    by = c("PoolPatch", "PoolPatchSeed", "Interactions",
+           "InteractionsSeed", "Events",
+           "EventsSeed", "InitialConditions",
+           "InitialConditionsSeed", "Dispersal",
+           "NicheDistance", "SpeciesAffinity",
+           "SpeciesAffinitySeed", "PatchAffinity",
+           "PatchAffinitySeed")
+  ) |> tidytable::mutate(
+    TimeSinceIntervention = Time - TimeIntervention
+  ) |> tidytable::filter(
+    SpeciesPreferences %in% figureS9$graph$pref,
+    NicheDistance == defaultNicheDistance,
+    Intervention %in% figureS9$graph$interventions | # for KDEs
+      (PoolPatchSeed %in% figureS9$graph$seed &      # for examples
+         Intervention %in% figureS9$interventions),  # for examples
+    Time == max(figureS9$graph$time) |               # for KDEs
+      PoolPatchSeed %in% figureS9$graph$seed         # for examples
+  ) |> tidytable::distinct(
+  )
+
+figureS9$graph$timeInterventions <-
+  figureS9$graph$specification |> tidytable::filter(
+    PoolPatchSeed %in% figureS9$graph$seed
+  ) |> with(
+    TimeSinceIntervention[
+      outer(
+        TimeSinceIntervention,
+        figureS9$graph$timeInterventions,
+        function(x, y) abs(x - y)
+      ) |> apply(2, which.min)
+      ]
+  )
+
+
+# Why to the level of summary? Because the PlotMeanAndInner function
+# isn't built to handle the multiple resolutions that we have in the
+# actual data, which makes it harder to portray the data accurately.
+figureS9$dataSummary <- tidytable::bind_rows(
+  diversitiesRichness
 ) |> tidytable::filter(
-  # Make sure we get from InterventionTime forwards, but note num. error.
-  round(Time - InterventionTime, digits = 10) >= 0
+  NicheDistance == defaultNicheDistance,
+  Intervention %in% c("(0)", "(0)->(0.5)", # (0)->(0.5) used for N6
+                      "(0.5)", "(0.5)->(0)", # all others used in N3.
+                      "(0.5)->(1)", "(1)"),
+  PoolPatchSeed %in% basePoolPatchSeeds,
+  Metric %in% c("Alpha Hill:0", "Alpha Abundance", "TimeBrayCurtis: 10"),
+  is.na(Subset) # Overall values
+) |> tidytable::left_join(
+  InterventionTimes
 ) |> tidytable::mutate(
-  Metric = factor(Metric, levels = c("Alpha Hill:0", "Alpha Abundance"),
-                  labels = c("Richness", "Abundance"), ordered = TRUE),
-  TimeSinceIntervention = round(Time - InterventionTime, digits = 10),
-  InterventionChange = abs( # Size of Intervention, 0, 0.25, 0.5, 0.75, or 1.
-    as.numeric(gsub(InterventionInitial, pattern = "[(]|[)]", replacement = ""))
-    - as.numeric(gsub(InterventionFinal, pattern = "[(]|[)]", replacement = ""))
+  Metric = factor(
+    Metric,
+    levels = c("Alpha Hill:0", "Alpha Abundance", "TimeBrayCurtis: 10"),
+    labels = c("Richness", "Abundance", "Bray-Curtis Dissimilarity"),
+    ordered = TRUE
   ),
-  TimeSinceIntervention = tidytable::case_when( # Create groupings for times.
-    TimeSinceIntervention <= 50 ~ round(TimeSinceIntervention, 0),
-    TimeSinceIntervention < 1105 ~ round(TimeSinceIntervention, -1), # Skip breaks < 5, drop.
-    TimeSinceIntervention < 16350 ~ round(TimeSinceIntervention, -2),
-    TRUE ~ TimeSinceIntervention
+  Time = round(Time - TimeIntervention, 6) # remove false differences
+) |> tidytable::filter(
+  Time < 16050, # Need the start for the inset.
+  # Avoid singletons.
+  abs(Time - round(Time)) < 1e-6 | Time >= 55 | Time < 0,
+  Time > -1000
+) |> tidytable::mutate(
+  Time = tidytable::case_when( # Create groupings for times.
+    Time < -5 ~ round(Time, -1),
+    # In between sampling regimes vs Initial Conditions
+    Time < 0 & (InterventionInitial == InterventionFinal) ~ -5,
+    Time < 0 & (InterventionInitial != InterventionFinal) ~ -0.1,
+    Time <= 50 ~ round(Time, 0), # After 50, jumps to 10s
+    Time < 1115 ~ round(Time, -1), # After 1115, slowly expands until ~1863
+    Time < 1117 ~ 1110, # Marginal
+    Time < 1298 ~ (round(Time/11)*11), # ~1300
+    Time < 1395 ~ (round(Time/15)*15), # ~1400
+    Time < 1500 ~ (round(Time/30)*30),
+    Time < 1600 ~ (round(Time/50)*50),
+    Time < 1831 ~ (round(Time/60)*60),
+    Time < 16350 ~ round(Time, -2), # 100 gap hols until the end.
+    TRUE ~ Time
   )
 ) |> tidytable::group_by(
   # Average Over the now grouped times to make each sim equally weighted.
@@ -80,80 +142,225 @@ figureS9$data <- diversitiesRichness |> tidytable::filter(
   # simple and match each other with the seeds. More complicated set-ups
   # will want to adjust the groupings here.
   Intervention, InterventionInitial, InterventionFinal, Metric,
-  PoolPatchSeed, SpeciesPreferences, InterventionChange, TimeSinceIntervention
+  PoolPatchSeed, SpeciesPreferences, Time
 ) |> tidytable::summarise(
-  # Make sure there's only one value...
-  Value = median(Value),
-  .groups = "drop_last"
-) |> tidytable::mutate(
-  # Preserving most of the grouping structure
-  ValueDifference = Value - Value[which(TimeSinceIntervention == 0)]
-  # Note TimeSinceIntervention == 0 at round(digits = 10) scale per the filter.
-)
-
-figureS9$dataSummary <- figureS9$data |> tidytable::group_by(
-  # Summarise across PoolPatchSeed
+  Value = median(Value), .groups = "drop"
+) |> tidytable::group_by(
+  # Average across simulations
   Intervention, InterventionInitial, InterventionFinal, Metric,
-  SpeciesPreferences, InterventionChange, TimeSinceIntervention
+  SpeciesPreferences, Time
 ) |> tidytable::summarise(
-  # Across PoolPatchSeeds
-  Total = tidytable::n(),
-  Neg = sum(ValueDifference < 0),
-  Zero = sum(ValueDifference == 0),
-  Pos = sum(ValueDifference > 0)
-) |> tidytable::filter(
-  Total == length(unique(figureS9$data$PoolPatchSeed)) # Num. of sims!
-) |> tidytable::pivot_longer(
-  cols = Neg:Pos, names_to = "Type", values_to = "Counts"
-) |> tidytable::mutate(
-  Percentage = Counts / Total * 100,
-  Text = paste0(formatC(Percentage, digits = 1, format = "f"), "%"),
-  Comp = paste0(formatC(100-Percentage, digits = 1, format = "f"), "%")
-)
-
-##### Main Plot: ##############################################################
-figureS9$plot <- ggplot2::ggplot(
-  figureS9$dataSummary |> tidytable::filter(
-    Type == "Neg"
+  Lower = quantile(
+    Value,
+    p = (1 - figureS9$ci) - (1 - figureS9$ci)/2,
+    na.rm = TRUE
   ),
-  ggplot2::aes(x = TimeSinceIntervention, color = Intervention,
-               y = (100 - Percentage)/100, # for Complement
-               group = interaction(Type, Intervention, SpeciesPreferences))
-) + ggplot2::geom_text(
-  data = data.frame(text = c("Short (t = 10)", "Long (t = 10000)"),
-                    x = c(10, 10000), y = 0.25),
-  ggplot2::aes(label = text, x = x, y = y), angle = 90,
-  inherit.aes = FALSE
-) + ggplot2::geom_line(
-) + ggplot2::geom_point(
-  alpha = 0.2, shape = 21 # open circles
-) + ggplot2::scale_color_manual(
-  values = colorPalette, aesthetics = c("color", "fill"),
-  name = "Habitat Type"
-) + ggplot2::theme_minimal(
-) + ggplot2::scale_x_continuous(
-  transform = "log1p", breaks = c(0, 1, 10, 100, 1000, 10000), expand = c(0, 0)
-) + ggplot2::scale_y_continuous(
-  labels = scales::percent
-) + ggplot2::labs(
-  x = "Time Since Intervention",
-  y = "Intact Ecosystems"
+  Average = mean(Value),
+  Upper = quantile(
+    Value,
+    p = figureS9$ci + (1 - figureS9$ci)/2,
+    na.rm = TRUE
+  )
 )
 
-##### Save: ###################################################################
+##### Functions: ############################################################
+figureS9$renameSpeciesPreferences <- function(dat) {
+  dat |> tidytable::mutate(
+    SpeciesPreferences = tidytable::case_when(
+        SpeciesPreferences == "100% 0" ~ "Same Association Type",
+        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Association Types",
+        SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Association Types",
+      TRUE ~ SpeciesPreferences
+    )
+  )
+}
 
-figureS9$suffix <- paste0("_", figureS9$prefstring, "_", figureS9$lustring)
-figureS9$prefix <- "FigureS9"
-figureS9$iter <- "_Prototype1"
-figureS9$ext <- c(".png", ".pdf", ".tif")
+### Figure: ##################################################################
+# Two variants:
+#   Time series of the RAT (no C, would need to massively refactor code).
+#     Unfortunately, due to holes in my sampling strategy, BrayCurtis
+#     doesn't have all the points necessary to look convincing.
+#       (1, 2, & 3 end early, 10 has holes, and these are substitutable.)
+#   Progression of the networks with R only.
+#
+###### Prep KDE Data: #####################################################
+# Goal: x = "Affinity", y = "Size", scatter plot at a time, with marginal
+# KDE plots, so that we can show how the distribution of species shifts
+# after the intervention for a system with uniform habitat Preferences.
 
-for (extension in figureS9$ext) {
-  with(figureS9,
-       ggplot2::ggsave(
-         plot = plot,
-         filename = file.path(dirImages, paste0(
-           prefix, iter, suffix, extension
-         )),
-         units = "cm", width = 6.5*3, height = 6.5*2)
+ColExtInterventionStrings <- ColExt %>% dplyr::select(
+  PatchAffinity, PoolPatch, InterventionPatchType
+) %>% dplyr::distinct(
+) %>% dplyr::mutate(
+  Intervention = unlist(mapply(
+    FUN = interventionNamingScheme,
+    PatchAffinity, PoolPatch, InterventionPatchType
+  ))
+)
+
+figureS9$ColExt <- ColExt |> tidytable::filter(
+  EventType != "Present", Success, # Only Events that Did Something.
+  NicheDistance == defaultNicheDistance # Base case.
+) |> tidytable::mutate( # Make human readable formats.
+  SpeciesPreferences =
+    speciesAffinityDictionaryOrigin$SpeciesAffinities[
+      as.numeric(SpeciesAffinity)
+      ]
+) |> tidytable::left_join(
+  ColExtInterventionStrings,
+  by = c("PatchAffinity", "PoolPatch", "InterventionPatchType"),
+  multiple = "all"
+) |> changePreferencesLevels(
+) |> changeInterventionLevels(
+) |> tidytable::filter( # Reduce to the levels we're interested in.
+  SpeciesPreferences == "Uniform(0, 1)",
+  Intervention %in% c("(0)->(0.5)", "(0.5)->(0)",  # To display.
+                      "(0)", "(0.5)") # To sense check.
+) |> tidytable::left_join(
+  endTimes |> dplyr::select(-Times)
+) |> tidytable::left_join( # So we can calculate our post-int. slices
+  InterventionTimes
+) |> tidytable::group_by(
+  # Species Characteristics
+  Species, Environment, SpeciesType, Size, ReproductionRate, Speed,
+  Affinity,
+  # Simulation Characteristics
+  PoolPatch:TimeIntervention
+) |> tidytable::mutate( # Create the groupings for when present in system.
+  In = ifelse(EventType == "Arrival", "In", "Out"),
+  InOutNumber = cumsum(In == "In"),
+  Time = Times - TimeIntervention
+) |> tidytable::pivot_wider( # Rearrange so we have time ranges
+  names_from = In, values_from  = Time,
+  id_cols = c(
+    # Species Characteristics
+    Species, Environment, SpeciesType, Size, ReproductionRate, Speed,
+    Affinity,
+    # Simulation Characteristics
+    PoolPatch:TimeIntervention,
+    InOutNumber
+  )
+) |> tidytable::filter( # Remove ranges that aren't included in any slice.
+  outer( # Check all combinations intervention and range, then summarize.
+    FUN = function(X, Y, low, high) {low[X] < Y & Y < high[X]},
+    X = seq_along(In),
+    Y = figureS9$graph$timeInterventions,
+    low = In, high = Out
+  ) |> apply(MARGIN = 1, FUN = any)
+)
+
+
+###### Main Plot: #########################################################
+figureS9$plotA <- lapply(
+  unique(figureS9$dataSummary$Metric), function(met, dat) {
+    plt <- ggplot2::ggplot(
+      dat |> tidytable::filter(
+        Time >= -100, Metric == met,
+        Intervention %in% c("(0)", "(0.5)->(0)", "(0.5)", "(0)->(0.5)"),
+        SpeciesPreferences == "Uniform(0, 1)"
+      ) |> figureS9$renameSpeciesPreferences(
+      ),
+      aes(
+        x = Time, y = Average,
+        color = Intervention,
+        fill = Intervention,
+        group = interaction(Intervention, Metric),
+        alpha = Intervention
+      )
+    ) + ggplot2::geom_vline(
+      xintercept = 0, color = "black", linetype = "dashed"
+    ) + ggplot2::geom_line(
+    ) + ggplot2::scale_color_manual(
+      values = colorPalette, aesthetics = c("color", "fill"),
+      name = ""
+    ) + ggplot2::guides(
+      linetype = "none",
+      fill = ggplot2::guide_legend(override.aes = list(alpha = 1))
+    ) + ggplot2::theme_minimal(
+    ) + ggplot2::theme(
+      legend.position = if(met == "Richness") {c(0.05, 0.35)} else {"none"},
+      panel.spacing = ggplot2::unit(1, "lines"),
+      strip.text = ggplot2::element_text(size = 12)
+    ) + ggplot2::labs(
+      x = "Time Since Intervention",
+      y = met
+    ) + ggplot2::coord_cartesian(
+      xlim = c(-20, NA)
+    ) + ggplot2::scale_x_continuous(
+      breaks = c(0, 1, 10, 100, 1000, 10000, 15000),
+      transform = scales::transform_pseudo_log(sigma = 10)
+    ) + ggplot2::scale_alpha_manual(
+      values = c("(0)" = 1, "(0.5)->(0)" = 1,
+                 "(0.5)" = 1, "(0)->(0.5)" = 1),
+      guide = "none"
+    )
+    return(plt)
+  },
+  dat = figureS9$dataSummary
+)
+
+###### Network Plots: ####################################################
+figureS9$plotB <- with(
+  list(
+    plotfun = function(inter, time) {
+      list(
+        (
+          figureS9$ColExt |> tidytable::filter(
+            In < time, time < Out, Intervention == inter
+          ) |> ggplot2::ggplot(
+            ggplot2::aes(
+              x = Affinity, y = Size, color = SpeciesType
+            )
+          ) + ggplot2::geom_point(
+            show.legend = FALSE
+          ) + ggplot2::scale_y_log10(
+          ) + ggplot2::scale_x_continuous(
+            breaks = c(0, 0.5, 1)
+          ) + ggplot2::theme_minimal(
+          ) + ggplot2::labs(
+            x = if(time == 0) "Habitat Association",
+            y = if(time == 0) "Species Size"
+          ) + scale_color_manual(
+            values = c("Basal" = "darkgreen", "Consumer" = "burlywood4")
+          ) + ggplot2::coord_cartesian(
+            xlim = c(0, 1), ylim = c(10^-2, 10^0.5), expand = FALSE
+          )
+        ) |> ggExtra::ggMarginal(
+        )
+      )
+    }
+  ),
+  expand_grid(
+    Intervention = sort(unique(figureS9$ColExt$Intervention)),
+    Time = figureS9$graph$timeInterventions
+  ) |> tidytable::mutate_rowwise(
+    Plot = plotfun(Intervention, Time)
+  )
+)
+
+###### Save: #############################################################
+for (i in 1+5*(0:3)) {
+  ggplot2::ggsave(
+    # Use Patchwork to Combine
+    with(figureS9,
+         plotA[[1]] + ggplot2::geom_vline(
+           xintercept = plotB$Time[i+0:4], linetype = "dashed"
+         )  + ggplot2::scale_alpha_manual(
+           values = (table(plotB$Intervention[i+0:4])+1)/6,
+           guide = "none"
+         ) +
+           plotB$Plot[[i]] + plotB$Plot[[i+1]] + plotB$Plot[[i+2]] +
+           plotB$Plot[[i+3]] + plotB$Plot[[i+4]] +
+           patchwork::plot_layout(
+             design =
+               "BBCCDDEEFF
+                BBCCDDEEFF
+                AAAAAAAAAA
+                AAAAAAAAAA"
+           )
+    ),
+    path = dirImages,
+    filename = paste0("FigureS9_RichnessAndKDEs_", i, ".png"),
+    units = "cm", width = 20, height = 11
   )
 }

@@ -102,15 +102,6 @@ figure2$plotA <- plotMeanAndInner(
       TRUE ~ SpeciesPreferences
     )
   ), CIs = 0.75
-# ) + ggplot2::geom_point(
-#   data = function(x) {x |> tidytable::filter(
-#     PoolPatchSeed == figure2$graph$seed,
-#     Intervention %in% c("(0)", "(0.5)", "(1)"),
-#     abs(Time - figure2$graph$time) == min(abs(Time - figure2$graph$time))
-#   )},
-#   mapping = ggplot2::aes(fill = Intervention),
-#   shape = 21,
-#   color = "black"
 )  + ggplot2::labs(
   y = "Richness", tag = "a)"
 ) + ggplot2::guides(
@@ -141,50 +132,6 @@ figure2$plotA <- plotMeanAndInner(
   # switch = "y",
   cols = ggplot2::vars(SpeciesPreferences)
 )
-
-##### Networks: ###############################################################
-# Example networks from different scenarios of the same simulation, showing
-# effects of the current habitat type through time on network shape.
-# Previously, these were independent panels, but I'm switching to a facets.
-figure2$plotNetworks <- dplyr::bind_rows(lapply(
-  figure2$graph$networks$Envs, function(env) {
-    value <- if (env$Row$Intervention == "(0)") {
-      10
-    } else if (env$Row$Intervention == "(0.5)") {
-      22.5
-    } else if (env$Row$Intervention == "(1)") {
-      35
-    } else {
-      {warning("env$Row$Intervention not handled."); NA}
-    }
-    tibble::tibble(
-      grob = list(
-        (env$singletonGraphs[[1]] + ggplot2::theme(
-          axis.title.x = ggplot2::element_blank(),
-          panel.border = ggplot2::element_rect(color = "black", fill = NA),
-          panel.background = ggplot2::element_rect(
-            color = NA, fill = scales::alpha("white", 0.4)
-          ),
-          plot.background = ggplot2::element_blank(),
-          legend.position = "none",
-          axis.text.y.left = ggplot2::element_text(
-            margin = ggplot2::margin(r = -23),
-            size = 9, vjust = 0.2
-          ),
-          axis.text.x = ggplot2::element_blank()
-        ) + ggplot2::coord_cartesian(
-          xlim = c(-0.5, 1), ylim = c(0.01, 3)
-        ) + ggplot2::ylab(
-          ""
-        ) + ggplot2::scale_size(
-          range = c(0.1, 2)
-        )) |> ggplot2::ggplotGrob()
-      ),
-      Time = 18500,
-      Value = value
-    )
-  }
-))
 
 ##### b: Violins ##############################################################
 figure2$plotsViolin <- lapply(
@@ -358,11 +305,7 @@ figure2$plotsViolin[[4]] <- figure2$plotsViolin[[4]] + ggplot2::labs(
 ##### Combine: ################################################################
 figure2$plot <- ggpubr::ggarrange(
   plotlist = list(
-    figure2$plotA, #+ ggpp::geom_grob(
-      # data = figure2$plotNetworks,
-      # mapping = ggplot2::aes(x = Time, y = Value, label = grob),
-      # vp.height = 0.3, vp.width = 0.35, default.alpha = 0.25
-    #),
+    figure2$plotA,
     cowplot::plot_grid(
       plotlist = figure2$plotsViolin, ncol = 2
     )

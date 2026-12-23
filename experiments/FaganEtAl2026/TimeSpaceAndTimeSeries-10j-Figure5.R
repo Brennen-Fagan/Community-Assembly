@@ -503,23 +503,13 @@ figure5$plotC[[1]] <- figure5$plotC[[1]] + ggplot2::labs(tag = "f)")
 
 figure5$plot <- ggpubr::ggarrange(
   plotlist = list(
-    figure5$plotA[[2]], #+ ggpp::geom_grob(
-      # data = figure5$insetGrobs |> tidytable::filter(
-      #   SpeciesPreferences == "2 Association Types"
-      # ),
-      # mapping = ggplot2::aes(x = Time, y = Value, label = grob)
-    #),
+    figure5$plotA[[2]],
     figure5$plotB[[2]] + if(figure5$isSupplement) {
       ggplot2::annotate("text", x = "(0.5)", y = 29,
                         label = "2 Association Types")
     },
     figure5$plotC[[2]],
-    figure5$plotA[[1]], #+ ggpp::geom_grob(
-      # data = figure5$insetGrobs |> tidytable::filter(
-      #   SpeciesPreferences == "Multiple Association Types"
-      # ),
-      # mapping = ggplot2::aes(x = Time, y = Value, label = grob)
-    # ),
+    figure5$plotA[[1]],
     figure5$plotB[[1]] + if(figure5$isSupplement) {
       ggplot2::annotate("text", x = "(0.5)", y = 29,
                         label = "Multiple Association Types")
