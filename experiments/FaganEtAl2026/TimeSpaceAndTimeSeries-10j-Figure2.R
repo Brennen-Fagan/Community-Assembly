@@ -96,9 +96,9 @@ figure2$plotA <- plotMeanAndInner(
     )
   ) |> tidytable::mutate(
     SpeciesPreferences = tidytable::case_when(
-        SpeciesPreferences == "100% 0" ~ "Same Attribute Type",
-        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Attribute Types",
-        SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Attribute Types",
+        SpeciesPreferences == "100% 0" ~ "Same Association Type",
+        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Association Types",
+        SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Association Types",
       TRUE ~ SpeciesPreferences
     )
   ), CIs = 0.75
@@ -342,13 +342,13 @@ if (figure2$dist == defaultNicheDistance) {
   ggplot2::ggsave(
     plot = figure2$plot,
     filename = file.path(dirImages,
-                         paste0("FigureS2_", figure2$dist, "_Prototype3.png")),
+                         paste0("FigureS3_", figure2$dist, "_Prototype3.png")),
     units = "cm", width = 6.5*4, height = 6.5*2
   )
   ggplot2::ggsave(
     plot = figure2$plot,
     filename = file.path(dirImages,
-                         paste0("FigureS2_", figure2$dist, "_Prototype3.tif")),
+                         paste0("FigureS3_", figure2$dist, "_Prototype3.tif")),
     units = "cm", width = 6.5*4, height = 6.5*2
   )
 }
@@ -372,9 +372,9 @@ if (figure2$dist == defaultNicheDistance) {
       )
     ) |> tidytable::mutate(
       SpeciesPreferences = tidytable::case_when(
-        SpeciesPreferences == "100% 0" ~ "Same Attribute Type",
-        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Attribute Types",
-        SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Attribute Types",
+        SpeciesPreferences == "100% 0" ~ "Same Association Type",
+        SpeciesPreferences == "50% 0, 50% 1" ~ "2 Association Types",
+        SpeciesPreferences == "Uniform(0, 1)" ~ "Multiple Association Types",
         TRUE ~ SpeciesPreferences
       )
     ), CIs = 0.75

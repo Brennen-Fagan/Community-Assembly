@@ -383,25 +383,25 @@ ggplot2::ggsave(
   units = "cm", width = 6.5*4, height = 6.5*3)
 ggplot2::ggsave(
   plot = figure4$plotRaw,
-  filename = file.path(dirImages, "FigureS3_Raw.png"),
+  filename = file.path(dirImages, "FigureS4_Raw.png"),
   units = "cm", width = 6.5*4, height = 6.5*3)
 ggplot2::ggsave(
   plot = figure4$plotRaw,
-  filename = file.path(dirImages, "FigureS3_Raw.tif"),
+  filename = file.path(dirImages, "FigureS4_Raw.tif"),
   units = "cm", width = 6.5*4, height = 6.5*3)
 ggplot2::ggsave(
   plot = figure4$plotB,
-  filename = file.path(dirImages, "FigureS4_Basal.png"),
+  filename = file.path(dirImages, "FigureS5_Basal.png"),
   units = "cm", width = 6.5*4, height = 6.5*3)
 ggplot2::ggsave(
   plot = figure4$plotB,
-  filename = file.path(dirImages, "FigureS4_Basal.tif"),
+  filename = file.path(dirImages, "FigureS5_Basal.tif"),
   units = "cm", width = 6.5*4, height = 6.5*3)
 ggplot2::ggsave(
   plot = figure4$plotC,
-  filename = file.path(dirImages, "FigureS4_Consumer.png"),
+  filename = file.path(dirImages, "FigureS5_Consumer.png"),
   units = "cm", width = 6.5*4, height = 6.5*3)
 ggplot2::ggsave(
   plot = figure4$plotC,
-  filename = file.path(dirImages, "FigureS4_Consumer.tif"),
+  filename = file.path(dirImages, "FigureS5_Consumer.tif"),
   units = "cm", width = 6.5*4, height = 6.5*3)
